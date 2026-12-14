@@ -55,7 +55,7 @@ export function SimulatorView({
             value={selectedExample}
             onChange={(event) => {
               const id = event.target.value;
-              if (id === "basic-fifo" || id === "comparison" || id === "belady") onLoadExample(id);
+              if (EXAMPLES.some((example) => example.id === id)) onLoadExample(id as ExampleId);
             }}
           >
             <option value="">Examples</option>
@@ -113,6 +113,7 @@ export function SimulatorView({
             step={step}
             previous={previous}
             speedMs={lab.speedMs}
+            algorithm={lab.active}
             onTraveling={setTraveling}
           />
           <EventCard step={step} previous={previous} algorithm={lab.active} traveling={traveling} />

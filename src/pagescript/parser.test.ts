@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BELADY_PAGES, COMPARISON_PAGES } from "../engine/sequences.ts";
-import { BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "./examples.ts";
+import { BASIC_LRU_SCRIPT, BASIC_OPTIMAL_SCRIPT, BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "./examples.ts";
 import { parsePageScript } from "./parser.ts";
 import { runProgram } from "./run.ts";
 
@@ -112,6 +112,8 @@ frames 10
   it("loads every built-in example", () => {
     expect(EXAMPLES.map((example) => example.label)).toEqual([
       "Basic FIFO",
+      "Basic LRU",
+      "Basic Optimal",
       "Algorithm Comparison",
       "Belady's Anomaly",
     ]);
@@ -135,6 +137,17 @@ describe("example scripts against the engine", () => {
       ["FIFO", 15],
       ["LRU", 12],
       ["OPTIMAL", 9],
+    ]);
+  });
+
+  it("runs LRU and Optimal alone on the same pages as Basic FIFO", () => {
+    const lru = parsePageScript(BASIC_LRU_SCRIPT);
+    const optimal = parsePageScript(BASIC_OPTIMAL_SCRIPT);
+    expect(lru.ok && optimal.ok).toBe(true);
+    if (!lru.ok || !optimal.ok) return;
+    expect(runProgram(lru.program).map((run) => [run.algorithm, run.metrics.faults])).toEqual([["LRU", 10]]);
+    expect(runProgram(optimal.program).map((run) => [run.algorithm, run.metrics.faults])).toEqual([
+      ["OPTIMAL", 7],
     ]);
   });
 

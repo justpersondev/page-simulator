@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import type { SimulationStep } from "../engine/types.ts";
+import type { AlgorithmName, SimulationStep } from "../engine/types.ts";
 import { resultKind } from "../lab/format.ts";
 import { playOutcome, playTravel } from "../lab/sound.ts";
 import { RamRack } from "./RamRack.tsx";
@@ -43,11 +43,13 @@ export function ArrivalBoard({
   step,
   previous,
   speedMs,
+  algorithm,
   onTraveling,
 }: {
   step: SimulationStep;
   previous: SimulationStep;
   speedMs: number;
+  algorithm: AlgorithmName;
   onTraveling?: (traveling: boolean) => void;
 }) {
   const reduce = useReducedMotion();
@@ -158,7 +160,8 @@ export function ArrivalBoard({
   return (
     <div ref={boardRef} className="memory-show">
       <div className="arrival-bay">
-        <p className="kicker">Process</p>
+        <p className="kicker">{algorithm}</p>
+        <p className="text-[12px] text-muted">Process</p>
         <motion.div
           key={step.step}
           ref={originRef}

@@ -93,7 +93,7 @@ pages 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1
 compare FIFO LRU OPTIMAL
 ```
 
-The third example is Belady's anomaly: the same reference string as Basic FIFO, run with 3 frames in the script and with 4 frames beside it.
+Basic LRU and Basic Optimal use that same reference string with `use LRU` and `use OPTIMAL`, so each policy can be presented on its own. The comparison example runs all three on a longer string. Belady's anomaly is the FIFO script again, with the 4-frame run shown beside the 3-frame script.
 
 ## Algorithms
 

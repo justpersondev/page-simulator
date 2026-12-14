@@ -158,15 +158,25 @@ export function GuideView() {
           </li>
           <li>
             <strong>LRU.</strong> Remove the page that has gone the longest without being used. A hit
-            updates that time. If two times match, the earlier load is removed.
+            updates that time. If two times match, the earlier load is removed. Choose Basic LRU in
+            the Examples menu. It is the same 12 pages and 3 frames as Basic FIFO, and it faults 10
+            times. On this short string LRU is not better than FIFO.
           </li>
           <li>
             <strong>Optimal.</strong> Remove the resident page whose next use is farthest in the
             future. A page that never appears again is a candidate. Optimal needs the future string,
             so it is a benchmark, not a policy a real system can run online. The screen says
-            Theoretical benchmark.
+            Theoretical benchmark. Choose Basic Optimal for the same 12 pages. It faults 7 times,
+            the fewest of the three.
           </li>
         </ul>
+        <p>
+          The Examples menu is five scripts: Basic FIFO, Basic LRU, Basic Optimal, Algorithm
+          Comparison, and Belady’s Anomaly. The first three keep you on Playback so you can present
+          one policy at a time. The name above the process box changes with the script, so the
+          audience can see LRU or OPTIMAL without opening Compare. Say: “I have not changed the
+          reference string. Only the policy changed, and the victims changed with it.”
+        </p>
       </section>
 
       <section>
