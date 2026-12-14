@@ -1,16 +1,14 @@
 import { useState } from "react";
 import { ComparisonView } from "./ui/compare/ComparisonView.tsx";
-import { GuideView } from "./ui/guide/GuideView.tsx";
 import { SimulatorView } from "./ui/playback/SimulatorView.tsx";
 import type { ExampleId } from "./pagescript/examples.ts";
 import { useLab } from "./lab/useLab.ts";
 
-type View = "simulator" | "comparison" | "guide";
+type View = "simulator" | "comparison";
 
 const VIEWS: readonly { id: View; label: string }[] = [
   { id: "simulator", label: "Playback" },
   { id: "comparison", label: "Compare" },
-  { id: "guide", label: "Guide" },
 ];
 
 export default function App() {
@@ -46,7 +44,6 @@ export default function App() {
       <main>
         {view === "simulator" && <SimulatorView lab={lab} onLoadExample={loadExample} />}
         {view === "comparison" && <ComparisonView lab={lab} />}
-        {view === "guide" && <GuideView />}
       </main>
     </div>
   );

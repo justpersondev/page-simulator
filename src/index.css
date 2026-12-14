@@ -298,16 +298,6 @@ pre,
   letter-spacing: 0.04em;
 }
 
-.script-sample {
-  overflow: auto;
-  border: 1px solid var(--line);
-  background: var(--surface-2);
-  padding: 8px 10px;
-  font-size: 12px;
-  line-height: 1.5;
-  white-space: pre-wrap;
-}
-
 .app-header {
   position: sticky;
   top: 0;
@@ -872,80 +862,6 @@ pre,
   align-items: center;
   gap: 0.35rem 0.5rem;
   margin: 0 0 0.25rem;
-}
-
-.guide {
-  width: min(100%, 46rem);
-  margin: 0 auto;
-  padding: 1.5rem 1rem 4rem;
-}
-
-.guide h2 {
-  margin: 0.2rem 0 0.6rem;
-  font-size: 1.35rem;
-  line-height: 1.25;
-}
-
-.guide h3 {
-  margin: 0 0 0.45rem;
-  font-size: 1rem;
-}
-
-.guide section {
-  margin-top: 1.6rem;
-}
-
-.guide p,
-.guide li {
-  font-size: 15px;
-  line-height: 1.5;
-}
-
-.guide ul,
-.guide ol {
-  margin: 0.4rem 0 0;
-  padding-left: 1.2rem;
-}
-
-.guide li + li {
-  margin-top: 0.45rem;
-}
-
-.guide figure {
-  margin: 0.8rem 0;
-}
-
-.guide img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-}
-
-.guide figcaption {
-  margin-top: 0.35rem;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.guide-lead .lab-btn {
-  margin-top: 0.4rem;
-}
-
-@media print {
-  .app-header,
-  .no-print {
-    display: none;
-  }
-
-  .guide {
-    width: auto;
-    padding: 0;
-  }
-
-  .guide img {
-    break-inside: avoid;
-  }
 }
 
 @media (min-width: 760px) {
