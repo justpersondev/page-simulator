@@ -4,6 +4,9 @@
  * "Line N:" when the same problem comes from a script.
  */
 
+/** Long enough for the textbook strings, short enough that a pasted list cannot freeze the page. */
+export const MAX_PAGE_COUNT = 100;
+
 export class SimulationInputError extends Error {
   constructor(message: string) {
     super(message);
@@ -21,6 +24,10 @@ export function assertSimulationInput(
 
   if (pages.length === 0) {
     throw new SimulationInputError("Page sequence cannot be empty.");
+  }
+
+  if (pages.length > MAX_PAGE_COUNT) {
+    throw new SimulationInputError(`A script can list at most ${MAX_PAGE_COUNT} pages.`);
   }
 
   for (const page of pages) {

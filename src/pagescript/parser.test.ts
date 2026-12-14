@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BELADY_PAGES, COMPARISON_PAGES } from "../engine/sequences.ts";
-import { BASIC_LRU_SCRIPT, BASIC_OPTIMAL_SCRIPT, BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "./examples.ts";
+import { BASIC_FIFO_SCRIPT, BASIC_LRU_SCRIPT, BASIC_OPTIMAL_SCRIPT, BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "./examples.ts";
 import { parsePageScript } from "./parser.ts";
 import { runProgram } from "./run.ts";
 
@@ -43,6 +43,14 @@ frames 10
     if (result.ok) return;
     expect(result.error.line).toBe(1);
     expect(result.error.message).toBe("Line 1: Frame count must be between 1 and 10.");
+  });
+
+  it("rejects a page list longer than 100", () => {
+    const pages = Array.from({ length: 101 }, () => "1").join(" ");
+    const result = parsePageScript(`frames 3\npages ${pages}\nuse FIFO\n`);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.error.message).toBe("Line 2: A script can list at most 100 pages.");
   });
 
   it("rejects an empty page sequence", () => {
@@ -122,6 +130,8 @@ frames 10
       const result = parsePageScript(example.script);
       expect(result.ok, example.id).toBe(true);
     }
+
+    expect(BASIC_FIFO_SCRIPT).not.toBe(BELADY_SCRIPT);
   });
 });
 

@@ -45,7 +45,8 @@ export function GuideView() {
         <ul>
           <li>
             <strong>Script.</strong> One command per line. <code>frames</code> is how many slots RAM
-            has. <code>pages</code> is the reference string.             <code>use</code> picks one algorithm, and <code>compare</code> runs several on the same string. A <code>#</code> starts a comment.
+            has. <code>pages</code> is the reference string. <code>use</code> picks one algorithm, and
+            <code>compare</code> runs several on the same string. A <code>#</code> starts a comment.
             The yellow number is the request currently on screen, and it is that occurrence, not
             every copy of the same page.
           </li>
@@ -128,8 +129,8 @@ export function GuideView() {
           <li>
             <strong>Step 12, page 5.</strong> “Page 5 is already in frame 1. Another hit. Over the
             whole string that is 12 requests, 3 hits, and 9 faults. Hit ratio 25 percent, fault
-            ratio 75 percent.” RAM is 5, 3, 4. Then scroll only as far as the frame table and walk
-            the columns: three faults into empty frames, then replacements, then the hits.
+            ratio 75 percent.” RAM is 5, 3, 4. Click Run if you want every column in the frame table
+            at once, then walk them: three faults into empty frames, then replacements, then the hits.
             <figure>
               <img src="/guide/table-fifo.png" alt="Full FIFO frame table for the Basic FIFO string, steps 1 to 12" />
               <figcaption>
@@ -151,6 +152,12 @@ export function GuideView() {
           Every algorithm uses the same loop. A resident page is a hit. Otherwise the lowest-numbered
           empty frame is filled. Otherwise the policy picks a victim. The same page is never stored
           in two frames.
+        </p>
+        <p>
+          Two results are worth memorizing. On the 12-page string, FIFO has 9 faults, LRU has 10,
+          and Optimal has 7. On the 20-page comparison, FIFO has 15, LRU has 12, and Optimal has 9.
+          LRU is not automatically better than FIFO. Optimal is the fewest in both examples because
+          it can see the future.
         </p>
         <ul>
           <li>
@@ -239,8 +246,8 @@ export function GuideView() {
         <p>
           Say: “Optimal faults least because it knows the future. LRU uses recent history. FIFO only
           remembers arrival order, so a page used a moment ago can still be the one that leaves.”
-          The frame table under the three memories shows every algorithm on the same columns. You do
-          not open anything to see it.
+          The frame table is above the three memories. It writes the same new column for FIFO, LRU,
+          and Optimal at the same moment. You do not open anything to see it.
         </p>
         <figure>
           <img src="/guide/table-compare.png" alt="Frame table with FIFO, LRU, and Optimal rows for the comparison string" />
@@ -249,8 +256,9 @@ export function GuideView() {
           </figcaption>
         </figure>
         <p>
-          Then choose Belady’s Anomaly. The script is FIFO with 3 frames, 9 faults. The note beside
-          it runs the same string with 4 frames and gets 10 faults.
+          Then choose Belady’s Anomaly. The script is FIFO with 3 frames, 9 faults. The note under
+          the statistics runs the same string with 4 frames and gets 10 faults. Basic FIFO does not
+          show that note. Belady does, because its script is the one that asks for the 4-frame run.
         </p>
         <figure>
           <img src="/guide/belady.png" alt="Belady callout showing 9 faults with 3 frames and 10 faults with 4 frames" />

@@ -147,6 +147,13 @@ describe("simulation history", () => {
 });
 
 describe("simulation input", () => {
+  it("rejects a page list longer than 100", () => {
+    const pages = Array.from({ length: 101 }, () => 1);
+    expect(() => runSimulation(pages, 3, "FIFO")).toThrow(
+      "A script can list at most 100 pages.",
+    );
+  });
+
   it("rejects an empty page sequence", () => {
     expect(() => runSimulation([], 3, "FIFO")).toThrow(SimulationInputError);
     expect(() => runSimulation([], 3, "FIFO")).toThrow(

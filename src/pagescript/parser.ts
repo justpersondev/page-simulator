@@ -5,6 +5,7 @@
  */
 
 import type { AlgorithmName } from "../engine/types.ts";
+import { MAX_PAGE_COUNT } from "../engine/validate.ts";
 
 export interface PageScriptProgram {
   readonly frameCount: number;
@@ -129,6 +130,10 @@ function readPages(tokens: readonly string[]): { ok: true; command: Command } | 
 
   if (values.length === 0) {
     return { ok: false, message: "Page sequence cannot be empty." };
+  }
+
+  if (values.length > MAX_PAGE_COUNT) {
+    return { ok: false, message: `A script can list at most ${MAX_PAGE_COUNT} pages.` };
   }
 
   return { ok: true, command: { type: "pages", values } };
