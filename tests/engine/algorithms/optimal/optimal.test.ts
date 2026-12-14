@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { evictionReason } from "../../explanations.ts";
-import { createOptimalPolicy } from "../../policies.ts";
-import { COMPARISON_PAGES } from "../../sequences.ts";
-import { runSimulation } from "../../simulator.ts";
+import { evictionReason } from "../../../../src/engine/explanations.ts";
+import { createOptimalPolicy } from "../../../../src/engine/policies.ts";
+import { COMPARISON_PAGES } from "../../../../src/engine/sequences.ts";
+import { runSimulation } from "../../../../src/engine/simulator.ts";
 
 describe("OPTIMAL", () => {
   it("reports 9 faults for the textbook comparison string with 3 frames", () => {

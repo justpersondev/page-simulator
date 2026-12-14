@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createFifoPolicy } from "../../policies.ts";
-import { BELADY_PAGES, COMPARISON_PAGES } from "../../sequences.ts";
-import { runSimulation } from "../../simulator.ts";
+import { createFifoPolicy } from "../../../../src/engine/policies.ts";
+import { BELADY_PAGES, COMPARISON_PAGES } from "../../../../src/engine/sequences.ts";
+import { runSimulation } from "../../../../src/engine/simulator.ts";
 
 describe("FIFO", () => {
   it("reports 15 faults for the textbook comparison string with 3 frames", () => {

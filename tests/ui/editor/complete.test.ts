@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggestPageScript } from "./complete.ts";
+import { suggestPageScript } from "../../../src/ui/editor/complete.ts";
 
 function labels(before: string): string[] {
   return suggestPageScript(before)?.options.map((option) => option.label) ?? [];

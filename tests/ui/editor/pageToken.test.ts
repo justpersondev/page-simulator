@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { BASIC_FIFO_SCRIPT } from "../../pagescript/examples.ts";
-import { pageTokenRange } from "./pageToken.ts";
+import { BASIC_FIFO_SCRIPT } from "../../../src/pagescript/examples.ts";
+import { pageTokenRange } from "../../../src/ui/editor/pageToken.ts";
 
 describe("pageTokenRange", () => {
   it("marks the first page, not a later copy of the same number", () => {

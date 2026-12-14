@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { evictionReason } from "../../explanations.ts";
-import { createLruPolicy } from "../../policies.ts";
-import { COMPARISON_PAGES } from "../../sequences.ts";
-import { runSimulation } from "../../simulator.ts";
+import { evictionReason } from "../../../../src/engine/explanations.ts";
+import { createLruPolicy } from "../../../../src/engine/policies.ts";
+import { COMPARISON_PAGES } from "../../../../src/engine/sequences.ts";
+import { runSimulation } from "../../../../src/engine/simulator.ts";
 
 describe("LRU", () => {
   it("reports 12 faults for the textbook comparison string with 3 frames", () => {

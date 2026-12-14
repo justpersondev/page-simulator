@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeMetrics, formatPercent, metricsUpTo } from "./metrics.ts";
-import type { SimulationStep } from "./types.ts";
+import { computeMetrics, formatPercent, metricsUpTo } from "../../src/engine/metrics.ts";
+import type { SimulationStep } from "../../src/engine/types.ts";
 
 const steps: readonly SimulationStep[] = [
   {

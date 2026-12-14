@@ -245,4 +245,5 @@ src/ui/                     4. What the group points at
   editor/                   script editor, highlight, completion
   shared/                   pieces used by more than one screen
 src/App.tsx                 tabs: Playback, Compare
+tests/                      checks only. The app does not load these files.
 ```

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { metricsUpTo } from "./metrics.ts";
-import { COMPARISON_PAGES } from "./sequences.ts";
+import { metricsUpTo } from "../../src/engine/metrics.ts";
+import { COMPARISON_PAGES } from "../../src/engine/sequences.ts";
 import {
   formatTrace,
   normalizeAlgorithm,
@@ -8,10 +8,10 @@ import {
   runSimulation,
   stepBack,
   stepForward,
-} from "./simulator.ts";
-import { displayFrame } from "./types.ts";
-import type { AlgorithmName, SimulationResult } from "./types.ts";
-import { SimulationInputError } from "./validate.ts";
+} from "../../src/engine/simulator.ts";
+import { displayFrame } from "../../src/engine/types.ts";
+import type { AlgorithmName, SimulationResult } from "../../src/engine/types.ts";
+import { SimulationInputError } from "../../src/engine/validate.ts";
 
 const ALGORITHMS: readonly AlgorithmName[] = ["FIFO", "LRU", "OPTIMAL"];
 

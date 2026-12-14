@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BELADY_PAGES, COMPARISON_PAGES } from "../engine/sequences.ts";
-import { BASIC_FIFO_SCRIPT, BASIC_LRU_SCRIPT, BASIC_OPTIMAL_SCRIPT, BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "./examples.ts";
-import { parsePageScript } from "./parser.ts";
-import { runProgram } from "./run.ts";
+import { BELADY_PAGES, COMPARISON_PAGES } from "../../src/engine/sequences.ts";
+import { BASIC_FIFO_SCRIPT, BASIC_LRU_SCRIPT, BASIC_OPTIMAL_SCRIPT, BELADY_SCRIPT, COMPARISON_SCRIPT, EXAMPLES } from "../../src/pagescript/examples.ts";
+import { parsePageScript } from "../../src/pagescript/parser.ts";
+import { runProgram } from "../../src/pagescript/run.ts";
 
 describe("PageScript parser", () => {
   it("parses a FIFO script and ignores comments and blank lines", () => {
