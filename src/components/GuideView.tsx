@@ -69,9 +69,10 @@ export function GuideView() {
             <strong>Access log.</strong> One line appears per request. It does not list future steps.
           </li>
           <li>
-            <strong>Frame table.</strong> Directly under the caption, not at the bottom of the page.
-            Each column is one request. The marked column matches the screen. Later columns stay dim
-            until you reach them. On Compare, FIFO, LRU, and Optimal are stacked in that same table.
+            <strong>Frame table.</strong> Directly under the caption. It starts empty. Each request
+            adds one column, and the frames in that column fill from frame 1 downward. Columns you
+            have not reached are not drawn. On Compare, FIFO, LRU, and Optimal gain that column
+            together, so you can see who kept which page.
           </li>
         </ul>
       </section>
@@ -179,6 +180,46 @@ export function GuideView() {
           reference string. Only the policy changed, and the victims changed with it.” While you
           type your own script, the editor offers frames, pages, use, compare, and the three
           algorithm names.
+        </p>
+        <h3>Where the tables split</h3>
+        <p>
+          Press Play on Basic FIFO and stop at step 4. The frame table has only four columns.
+          Page 4 has arrived, RAM is full, and FIFO removes page 1 because it was loaded first.
+          The column fills from frame 1 down to the evicted row. Steps 5 through 12 are not in
+          the table yet.
+        </p>
+        <figure>
+          <img src="/guide/table-grow.png" alt="FIFO frame table after step 4, with only the first four columns" />
+          <figcaption>
+            Step 4 of Basic FIFO. Memory is 4, 2, 3. Page 1 was evicted. Nothing after this request is filled in.
+          </figcaption>
+        </figure>
+        <p>
+          Now open Compare and press Compare FIFO, LRU, and Optimal, still on this same string.
+          Step to 5 and look at one column across the three blocks.
+        </p>
+        <ul>
+          <li>
+            <strong>Step 4, page 4.</strong> FIFO and LRU both remove page 1, so their column is
+            4, 2, 3. Optimal removes page 3 instead, because page 3 will not be needed again for
+            a long time, and keeps page 1. Its column is 1, 2, 4.
+          </li>
+          <li>
+            <strong>Step 5, page 1.</strong> FIFO and LRU fault again. They just threw page 1 away,
+            so they evict page 2 and load page 1. Optimal already kept page 1, so this request is
+            a hit and the column does not change.
+          </li>
+        </ul>
+        <figure>
+          <img src="/guide/table-diverge.png" alt="FIFO, LRU, and Optimal frame tables at step 5 of the same reference string" />
+          <figcaption>
+            Same five requests. FIFO and LRU have replaced twice. Optimal replaced once at step 4 and then hit on page 1.
+          </figcaption>
+        </figure>
+        <p>
+          That is the difference to say out loud: FIFO remembers arrival, LRU remembers use, and
+          Optimal remembers the future. The table only writes a column when that request happens,
+          so the audience watches the policies part company instead of reading a finished grid.
         </p>
       </section>
 

@@ -217,8 +217,17 @@ pre,
   background: var(--mark);
 }
 
-.matrix .col-future {
-  color: var(--muted);
+.matrix .col-arrive {
+  animation: col-in 0.22s ease both;
+}
+
+@keyframes col-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matrix .col-arrive { animation: none; }
 }
 
 .step-button {

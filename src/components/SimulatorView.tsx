@@ -121,7 +121,7 @@ export function SimulatorView({
           <section className="min-w-0" id="frame-table">
             <SectionLabel>Frame table</SectionLabel>
             <p className="pane-hint">
-              Each column is one request. The marked column is on screen now. Later columns stay dim until you reach them.
+              Each request adds one column. Inside that column, frame 1 fills, then frame 2, then the rest. Later requests are not shown yet.
             </p>
             <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
           </section>

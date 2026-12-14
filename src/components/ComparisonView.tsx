@@ -76,7 +76,7 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
             <section className="min-w-0" id="frame-table">
               <p className="kicker">Frame table</p>
               <p className="pane-hint">
-                FIFO, LRU, and Optimal on the same requests. The marked column is the step on screen.
+                Each request adds one column to FIFO, LRU, and Optimal together. The frames in that column fill in order.
               </p>
               <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
             </section>
