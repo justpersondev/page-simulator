@@ -1,82 +1,47 @@
 import { useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import type { SimulationResult } from "../engine/types.ts";
-import { formatFrame, formatMemory, resultKind, resultLabel, tagClass } from "../lab/format.ts";
-import { SectionLabel } from "./SectionLabel.tsx";
+import { resultKind, resultLabel, tagClass } from "../lab/format.ts";
 
-export function AccessLog({
-  run,
-  cursor,
-  bare = false,
-}: {
-  run: SimulationResult;
-  cursor: number;
-  bare?: boolean;
-}) {
+export function AccessLog({ run, cursor }: { run: SimulationResult; cursor: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);
-  const currentRef = useRef<HTMLTableRowElement>(null);
+  const reduce = useReducedMotion();
+  const visible = run.steps.filter((step) => step.step > 0 && step.step <= cursor);
 
   useEffect(() => {
     const wrap = wrapRef.current;
-    const row = currentRef.current;
     if (!wrap) return;
-    if (!row) {
-      wrap.scrollTop = 0;
-      return;
-    }
-    const wrapRect = wrap.getBoundingClientRect();
-    const rowRect = row.getBoundingClientRect();
-    if (rowRect.top < wrapRect.top) wrap.scrollTop -= wrapRect.top - rowRect.top;
-    else if (rowRect.bottom > wrapRect.bottom) wrap.scrollTop += rowRect.bottom - wrapRect.bottom;
-  }, [cursor]);
+    wrap.scrollTop = wrap.scrollHeight;
+  }, [cursor, run]);
 
   return (
-    <section className="flex w-full min-w-0 flex-col">
-      {!bare && (
-        <div className="border-b border-line px-3 py-2">
-          <SectionLabel>Memory access log</SectionLabel>
-        </div>
+    <div ref={wrapRef} className="side-log" aria-live="polite">
+      {visible.length === 0 ? (
+        <p className="side-log-empty">The log starts empty. Each request adds one line as it arrives.</p>
+      ) : (
+        <ol className="side-log-list">
+          {visible.map((step) => {
+            const kind = resultKind(step);
+            const current = step.step === cursor;
+            return (
+              <motion.li
+                key={step.step}
+                className={current ? "side-log-item side-log-current" : "side-log-item"}
+                initial={reduce || !current ? false : { opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <p className="side-log-meta">
+                  <span className="font-mono">Step {step.step}</span>
+                  <span className="font-mono">Page {step.page}</span>
+                  <span className={tagClass(kind)}>{resultLabel(kind)}</span>
+                </p>
+                <p>{step.explanation}</p>
+              </motion.li>
+            );
+          })}
+        </ol>
       )}
-      <div ref={wrapRef} className="log-wrap min-h-0 flex-1">
-        <table className="log-table">
-          <thead>
-            <tr>
-              <th scope="col">Step</th>
-              <th scope="col">Requested page</th>
-              <th scope="col">Result</th>
-              <th scope="col">Frame used</th>
-              <th scope="col">Evicted page</th>
-              <th scope="col">Memory state</th>
-              <th scope="col">Explanation</th>
-            </tr>
-          </thead>
-          <tbody>
-            {run.steps.slice(1).map((step) => {
-              const current = step.step === cursor;
-              const kind = resultKind(step);
-              return (
-                <tr
-                  key={step.step}
-                  ref={current ? currentRef : undefined}
-                  className={current ? "bg-mark" : step.step > cursor ? "log-future" : ""}
-                >
-                  <td className="font-mono">
-                    {step.step}
-                    {current && <span className="ml-1 font-sans text-[11px] font-semibold">Current</span>}
-                  </td>
-                  <td className="font-mono">{step.page}</td>
-                  <td>
-                    <span className={tagClass(kind)}>{resultLabel(kind)}</span>
-                  </td>
-                  <td className="font-mono">{formatFrame(step.frameIndex)}</td>
-                  <td className="font-mono">{step.evictedPage === null ? "–" : step.evictedPage}</td>
-                  <td className="font-mono">{formatMemory(step.frames)}</td>
-                  <td>{step.explanation}</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </section>
+    </div>
   );
 }

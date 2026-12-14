@@ -45,7 +45,7 @@ The app opens on Playback with empty memory and the Basic FIFO script. Press Pla
 - **Step** and **Back** move one request.
 - **Run** parses the script and shows the final step.
 - **Reset** returns to empty memory. The history is not recalculated.
-- The script editor, frame table, and access log sit below the stage.
+- The script stays on the left. The access log stays on the right and adds one line per request. The frame table sits under the memory frames.
 - **Ctrl+Enter** or **Cmd+Enter** runs the script from the editor.
 - A red line in the editor is the line the parser rejected. The script is not repaired.
 - **Compare** shows the algorithms named by `compare`, or can run FIFO, LRU, and Optimal on the last successful reference string. Each column is that algorithm's memory at the current request.

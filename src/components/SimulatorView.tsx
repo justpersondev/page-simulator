@@ -1,5 +1,4 @@
 import { useMemo } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { runSimulation } from "../engine/simulator.ts";
 import { metricsUpTo } from "../engine/metrics.ts";
 import { BELADY_PAGES } from "../engine/sequences.ts";
@@ -9,11 +8,12 @@ import { beladySummary } from "../lab/format.ts";
 import type { LabModel } from "../lab/useLab.ts";
 import { ScriptEditor } from "../editor/ScriptEditor.tsx";
 import { AccessLog } from "./AccessLog.tsx";
+import { ArrivalBoard } from "./ArrivalBoard.tsx";
 import { EventCard } from "./EventCard.tsx";
 import { Filmstrip } from "./Filmstrip.tsx";
 import { MemoryTable } from "./MemoryTable.tsx";
 import { PlaybackBar } from "./PlaybackBar.tsx";
-import { RamRack } from "./RamRack.tsx";
+import { SectionLabel } from "./SectionLabel.tsx";
 import { StatisticsBar } from "./StatisticsBar.tsx";
 
 export function SimulatorView({
@@ -23,7 +23,6 @@ export function SimulatorView({
   lab: LabModel;
   onLoadExample: (id: ExampleId) => void;
 }) {
-  const reduce = useReducedMotion();
   const step = lab.activeRun.steps[lab.cursor] ?? lab.activeRun.steps[0];
   const metrics = metricsUpTo(lab.activeRun.steps, lab.cursor);
   const selectedExample = EXAMPLES.find((example) => example.script === lab.script)?.id ?? "";
@@ -85,80 +84,64 @@ export function SimulatorView({
         )}
       </div>
 
-      <div className="sheet">
-        <section className="stage" aria-label="Memory playback">
-          <div className="request-plate">
-            <p className="kicker">{lab.active}</p>
-            <motion.p
-              key={`${lab.active}-${step.step}`}
-              className="page-token"
-              initial={reduce ? false : { opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18 }}
-            >
-              {step.page === null ? "–" : step.page}
-            </motion.p>
-            <p className="text-[12px] text-muted">
-              {step.step === 0 ? "Waiting" : `Step ${step.step} of ${lab.activeRun.pages.length}`}
-            </p>
-            <p className="text-[12px] text-muted">{lab.activeRun.frameCount} frames</p>
+      <div className="studio">
+        <aside className="editor-pane">
+          <SectionLabel>Script</SectionLabel>
+          <div className="editor-box">
+            <ScriptEditor
+              value={lab.script}
+              errorLine={lab.error?.line ?? null}
+              onChange={lab.setScript}
+              onRun={lab.run}
+            />
           </div>
-          <RamRack step={step} />
-          <EventCard step={step} />
-        </section>
+          <p className="pane-hint">Ctrl+Enter or Cmd+Enter runs the script.</p>
+        </aside>
 
-        <ul className="flex flex-wrap gap-2" aria-label="Color legend">
-          <li className="tag tag-hit">Hit</li>
-          <li className="tag tag-fault">Fault, empty frame</li>
-          <li className="tag tag-replace">Replaced</li>
-          <li className="tag tag-empty">Empty</li>
-        </ul>
+        <div className="stage-pane">
+          <ArrivalBoard step={step} />
+          <EventCard step={step} algorithm={lab.active} />
 
-        <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
-        <StatisticsBar metrics={metrics} caption={caption} />
+          <ul className="flex flex-wrap gap-2" aria-label="Color legend">
+            <li className="tag tag-hit">Hit</li>
+            <li className="tag tag-fault">Fault, empty frame</li>
+            <li className="tag tag-replace">Replaced</li>
+            <li className="tag tag-empty">Empty</li>
+          </ul>
 
-        {fourFrames && (
-          <aside className="border border-line bg-surface-2 p-4">
-            <p className="kicker">Belady's anomaly</p>
-            <p className="mt-2 text-[15px] leading-snug">
-              {beladySummary(lab.activeRun.metrics.faults, fourFrames.metrics.faults)}
+          <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
+          <StatisticsBar metrics={metrics} caption={caption} />
+
+          {fourFrames && (
+            <aside className="border border-line bg-surface-2 p-4">
+              <p className="kicker">Belady's anomaly</p>
+              <p className="mt-2 text-[15px] leading-snug">
+                {beladySummary(lab.activeRun.metrics.faults, fourFrames.metrics.faults)}
+              </p>
+              <p className="mt-2 font-mono text-[13px] text-muted">
+                3 frames · {lab.activeRun.metrics.faults} faults · 4 frames · {fourFrames.metrics.faults} faults
+              </p>
+            </aside>
+          )}
+
+          <section className="min-w-0">
+            <SectionLabel>Frame table</SectionLabel>
+            <p className="pane-hint">
+              Each column is one request. The marked column is on screen now. Later columns stay dim until you reach them.
             </p>
-            <p className="mt-2 font-mono text-[13px] text-muted">
-              3 frames · {lab.activeRun.metrics.faults} faults · 4 frames · {fourFrames.metrics.faults} faults
-            </p>
-          </aside>
-        )}
-
-        <details className="fold">
-          <summary>Script</summary>
-          <div className="fold-body">
-            <div className="h-56 min-w-0">
-              <ScriptEditor
-                value={lab.script}
-                errorLine={lab.error?.line ?? null}
-                onChange={lab.setScript}
-                onRun={lab.run}
-              />
-            </div>
-            <p className="border-t border-line-soft px-3 py-2 text-[12px] text-muted">
-              Ctrl+Enter or Cmd+Enter runs the script.
-            </p>
-          </div>
-        </details>
-
-        <details className="fold">
-          <summary>Frame table</summary>
-          <div className="fold-body">
             <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
-          </div>
-        </details>
+          </section>
+        </div>
 
-        <details className="fold">
-          <summary>Access log</summary>
-          <div className="fold-body fold-log">
-            <AccessLog run={lab.activeRun} cursor={lab.cursor} bare />
-          </div>
-        </details>
+        <aside className="log-pane">
+          <SectionLabel>Access log</SectionLabel>
+          <p className="pane-hint">
+            {lab.cursor === 0
+              ? "Empty until the first request."
+              : `Showing step 1 through ${lab.cursor}.`}
+          </p>
+          <AccessLog run={lab.activeRun} cursor={lab.cursor} />
+        </aside>
       </div>
     </div>
   );

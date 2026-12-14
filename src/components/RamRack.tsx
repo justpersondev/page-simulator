@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { SimulationStep } from "../engine/types.ts";
 import { displayFrame } from "../engine/types.ts";
@@ -6,9 +7,11 @@ import { framePresentation } from "../lab/format.ts";
 export function RamRack({
   step,
   size = "stage",
+  frameRefs,
 }: {
   step: SimulationStep;
   size?: "stage" | "compact";
+  frameRefs?: RefObject<(HTMLElement | null)[]>;
 }) {
   const reduce = useReducedMotion();
 
@@ -23,6 +26,9 @@ export function RamRack({
         return (
           <article
             key={index}
+            ref={(node) => {
+              if (frameRefs) frameRefs.current[index] = node;
+            }}
             className={`ram-slot frame frame-${state.kind} ${state.current ? "frame-current" : ""}`}
           >
             {leaving && (
@@ -57,6 +63,9 @@ export function RamRack({
                 {state.label}
               </span>
             </p>
+            <span className="contacts" aria-hidden="true">
+              <i /><i /><i /><i /><i /><i /><i /><i />
+            </span>
           </article>
         );
       })}

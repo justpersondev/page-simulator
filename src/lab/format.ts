@@ -59,6 +59,40 @@ export function formatFrame(frameIndex: number | null): string {
   return String(displayFrame(frameIndex));
 }
 
+export function narration(step: SimulationStep, algorithm: string): {
+  title: string;
+  say: string;
+  note: string;
+} {
+  if (step.result === "initial" || step.page === null || step.frameIndex === null) {
+    return {
+      title: "RAM is empty",
+      say: "No page has been requested. Press Play. Each page number travels into a frame, one request at a time.",
+      note: "An empty frame is free. A page is removed only when every frame is already full.",
+    };
+  }
+  const frame = displayFrame(step.frameIndex);
+  if (step.result === "hit") {
+    return {
+      title: `Page ${step.page} arrives — hit`,
+      say: `Page ${step.page} is already in frame ${frame}, so this request is a hit. Nothing enters and nothing leaves.`,
+      note: "A hit means the page was found in RAM.",
+    };
+  }
+  if (!step.replaced) {
+    return {
+      title: `Page ${step.page} arrives — fault, empty frame`,
+      say: `Page ${step.page} is not in RAM. Frame ${frame} is empty, so the page is loaded there. No page is removed.`,
+      note: "A fault into an empty frame still counts as a page fault.",
+    };
+  }
+  return {
+    title: `Page ${step.page} arrives — fault, page removed`,
+    say: step.explanation,
+    note: `${algorithm} chose frame ${frame}. Page ${step.evictedPage} leaves, and page ${step.page} takes its place.`,
+  };
+}
+
 export function beladySummary(faults3: number, faults4: number): string {
   if (faults4 > faults3) {
     return `FIFO produced ${faults4} faults with 4 frames and ${faults3} faults with 3 frames. More frames caused more faults. This is Belady's anomaly.`;

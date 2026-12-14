@@ -1,41 +1,36 @@
 import { motion, useReducedMotion } from "framer-motion";
-import type { SimulationStep } from "../engine/types.ts";
-import { displayFrame } from "../engine/types.ts";
-import { resultKind } from "../lab/format.ts";
+import type { AlgorithmName, SimulationStep } from "../engine/types.ts";
+import { formatMemory, narration, resultKind } from "../lab/format.ts";
 
-function titleFor(step: SimulationStep): string {
-  const kind = resultKind(step);
-  if (kind === "hit") return "Hit";
-  if (kind === "replace") return "Fault with eviction";
-  if (kind === "fault") return "Fault into an empty frame";
-  return "Memory is empty";
-}
-
-export function EventCard({ step }: { step: SimulationStep }) {
+export function EventCard({
+  step,
+  algorithm,
+}: {
+  step: SimulationStep;
+  algorithm: AlgorithmName;
+}) {
   const reduce = useReducedMotion();
   const kind = resultKind(step);
+  const lines = narration(step, algorithm);
 
   return (
     <motion.aside
-      key={step.step}
+      key={`${algorithm}-${step.step}`}
       className={`event-card event-${kind}`}
       aria-live="polite"
-      initial={reduce ? false : { opacity: 0, y: 14 }}
+      initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2 }}
     >
-      <p className="event-kicker">{titleFor(step)}</p>
-      <p className="event-copy">{step.explanation}</p>
-      <dl className="event-facts">
-        <div>
-          <dt>Frame</dt>
-          <dd>{step.frameIndex === null ? "–" : displayFrame(step.frameIndex)}</dd>
-        </div>
-        <div>
-          <dt>Evicted</dt>
-          <dd>{step.evictedPage === null ? "none" : step.evictedPage}</dd>
-        </div>
-      </dl>
+      <p className="event-kicker">{lines.title}</p>
+      <div className="event-body">
+        <p className="kicker">What to say</p>
+        <p className="event-copy">{lines.say}</p>
+        <p className="event-note">{lines.note}</p>
+        <p className="event-memory">
+          RAM now <span className="font-mono">{formatMemory(step.frames)}</span>
+        </p>
+      </div>
     </motion.aside>
   );
 }
