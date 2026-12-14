@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { runSimulation } from "../engine/simulator.ts";
 import { metricsUpTo } from "../engine/metrics.ts";
 import { BELADY_PAGES } from "../engine/sequences.ts";
@@ -29,6 +29,7 @@ export function SimulatorView({
   const previous = steps[Math.max(0, lab.cursor - 1)] ?? step;
   const metrics = metricsUpTo(lab.activeRun.steps, lab.cursor);
   const selectedExample = EXAMPLES.find((example) => example.script === lab.script)?.id ?? "";
+  const [traveling, setTraveling] = useState(false);
   const fourFrames = useMemo(
     () => (lab.showBelady ? runSimulation(BELADY_PAGES, 4, "FIFO") : null),
     [lab.showBelady],
@@ -103,8 +104,13 @@ export function SimulatorView({
         </aside>
 
         <div className="stage-pane">
-          <ArrivalBoard step={step} previous={previous} speedMs={lab.speedMs} />
-          <EventCard step={step} algorithm={lab.active} />
+          <ArrivalBoard
+            step={step}
+            previous={previous}
+            speedMs={lab.speedMs}
+            onTraveling={setTraveling}
+          />
+          <EventCard step={step} previous={previous} algorithm={lab.active} traveling={traveling} />
 
           <ul className="flex flex-wrap gap-2" aria-label="Color legend">
             <li className="tag tag-hit">Hit</li>

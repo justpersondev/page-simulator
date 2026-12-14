@@ -43,10 +43,12 @@ export function ArrivalBoard({
   step,
   previous,
   speedMs,
+  onTraveling,
 }: {
   step: SimulationStep;
   previous: SimulationStep;
   speedMs: number;
+  onTraveling?: (traveling: boolean) => void;
 }) {
   const reduce = useReducedMotion();
   const boardRef = useRef<HTMLDivElement>(null);
@@ -81,9 +83,11 @@ export function ArrivalBoard({
     if (!flying) {
       flyOpacity.set(0);
       leaveOpacity.set(0);
+      onTraveling?.(false);
       if (forward) playOutcome(resultKind(step));
       return;
     }
+    onTraveling?.(true);
 
     const board = boardRef.current;
     const origin = originRef.current;
@@ -129,6 +133,7 @@ export function ArrivalBoard({
           flyOpacity.set(0);
           leaveOpacity.set(0);
           playOutcome(resultKind(step));
+          onTraveling?.(false);
           setFlying(false);
         }
       },
@@ -147,6 +152,7 @@ export function ArrivalBoard({
     leaveY,
     originX,
     originY,
+    onTraveling,
   ]);
 
   return (
@@ -163,15 +169,20 @@ export function ArrivalBoard({
         >
           {step.page === null ? "–" : step.page}
         </motion.div>
-        <p className="text-[12px] text-muted">{step.page === null ? "Idle" : "Sends this page"}</p>
+        <p className="text-[12px] text-muted">
+          {step.page === null ? "Idle" : flying ? "Sending" : "This request"}
+        </p>
       </div>
-      <RamRack
+      <div className="ram-stage">
+        <p className="ram-stage-label">Physical RAM</p>
+        <RamRack
         step={display}
         frameRefs={frameRefs}
         hold={flying}
         ghost={false}
         blankIndex={flying && step.replaced ? step.frameIndex : null}
       />
+      </div>
       <svg className="travel-bus" aria-hidden="true">
         <motion.line
           x1={originX}

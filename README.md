@@ -41,7 +41,7 @@ npm run build
 
 The app opens on Playback with empty memory and the Basic FIFO script. Press Play to walk the reference string.
 
-- **Play** walks forward and stops on the last request. Speed is Slow, Normal, or Fast. Each step sends the page from the process into a frame. A removed page leaves the frame marked Out.
+- **Play** walks forward and stops on the last request. Speed is Slow, Normal, or Fast. While the page is in the air, the caption describes the trip. When it lands, the caption states the hit or the fault. A removed page leaves the frame marked Out.
 - **Sound** is on until you turn it off. A hit rises, a fault into an empty frame is one soft tone, and a replacement falls then settles. The words on screen still state the result.
 - **Step** and **Back** move one request.
 - **Run** parses the script and shows the final step.

@@ -59,6 +59,36 @@ export function formatFrame(frameIndex: number | null): string {
   return String(displayFrame(frameIndex));
 }
 
+export function travelNarration(step: SimulationStep): {
+  title: string;
+  say: string;
+  note: string;
+} {
+  const frame = step.frameIndex === null ? null : displayFrame(step.frameIndex);
+  if (step.page === null || frame === null) {
+    return narration(step, "FIFO");
+  }
+  if (step.result === "hit") {
+    return {
+      title: `Page ${step.page} is on its way`,
+      say: `The process asks for page ${step.page}. Follow it into frame ${frame}, where that page is already stored.`,
+      note: "If the page is already in RAM, the request is a hit and nothing is removed.",
+    };
+  }
+  if (step.replaced) {
+    return {
+      title: `Page ${step.page} needs a free frame`,
+      say: `RAM is full. Page ${step.evictedPage} is leaving frame ${frame}. Page ${step.page} is coming in to take its place.`,
+      note: "The chip marked Out is the page being removed.",
+    };
+  }
+  return {
+    title: `Page ${step.page} is entering an empty frame`,
+    say: `Page ${step.page} is not in RAM. Follow it into empty frame ${frame}. No page has to leave.`,
+    note: "The frame fills when the page arrives.",
+  };
+}
+
 export function narration(step: SimulationStep, algorithm: string): {
   title: string;
   say: string;

@@ -14,40 +14,43 @@ export function PlaybackBar({ lab }: { lab: LabModel }) {
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-1">
+    <div className="playback">
+      <div className="playback-main">
+        <button type="button" className="lab-btn lab-btn-play" onClick={() => gesture(lab.play)} disabled={!lab.canRun}>
+          {lab.playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+          {lab.playing ? "Pause" : "Play"}
+        </button>
+        <button
+          type="button"
+          className="lab-btn"
+          onClick={() => gesture(lab.step)}
+          disabled={!lab.canRun || (!lab.dirty && atEnd)}
+        >
+          Step
+        </button>
+        <button
+          type="button"
+          className="lab-btn"
+          onClick={() => gesture(lab.back)}
+          disabled={!lab.canRun || (!lab.dirty && atStart)}
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          className="lab-btn"
+          onClick={() => gesture(lab.reset)}
+          disabled={atStart && !lab.playing}
+        >
+          <RotateCcw size={14} aria-hidden="true" />
+          Reset
+        </button>
+      </div>
+      <div className="playback-side">
       <button type="button" className="lab-btn" onClick={() => gesture(lab.run)} disabled={!lab.canRun}>
         Run
       </button>
-      <button
-        type="button"
-        className="lab-btn"
-        onClick={() => gesture(lab.back)}
-        disabled={!lab.canRun || (!lab.dirty && atStart)}
-      >
-        Back
-      </button>
-      <button type="button" className="lab-btn lab-btn-play" onClick={() => gesture(lab.play)} disabled={!lab.canRun}>
-        {lab.playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
-        {lab.playing ? "Pause" : "Play"}
-      </button>
-      <button
-        type="button"
-        className="lab-btn"
-        onClick={() => gesture(lab.step)}
-        disabled={!lab.canRun || (!lab.dirty && atEnd)}
-      >
-        Step
-      </button>
-      <button
-        type="button"
-        className="lab-btn"
-        onClick={() => gesture(lab.reset)}
-        disabled={atStart && !lab.playing}
-      >
-        <RotateCcw size={14} aria-hidden="true" />
-        Reset
-      </button>
-      <label className="ml-1 inline-flex items-center gap-2 text-[13px]">
+      <label className="inline-flex items-center gap-2 text-[13px]">
         Speed
         <select
           className="lab-select"
@@ -74,6 +77,7 @@ export function PlaybackBar({ lab }: { lab: LabModel }) {
         {soundOn ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
         Sound
       </button>
+      </div>
     </div>
   );
 }

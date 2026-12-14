@@ -23,7 +23,10 @@ export default function App() {
   return (
     <div className="min-h-dvh w-full min-w-0 bg-bg text-ink">
       <header className="app-header">
-        <h1 className="truncate text-sm font-semibold">PageScript Lab</h1>
+        <div className="brand">
+          <h1 className="truncate text-sm font-semibold">PageScript Lab</h1>
+          <p className="brand-note">Watch one page request at a time</p>
+        </div>
         <nav className="tab-bar" aria-label="Views">
           {VIEWS.map((item) => (
             <button
