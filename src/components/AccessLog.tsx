@@ -3,7 +3,15 @@ import type { SimulationResult } from "../engine/types.ts";
 import { formatFrame, formatMemory, resultKind, resultLabel, tagClass } from "../lab/format.ts";
 import { SectionLabel } from "./SectionLabel.tsx";
 
-export function AccessLog({ run, cursor }: { run: SimulationResult; cursor: number }) {
+export function AccessLog({
+  run,
+  cursor,
+  bare = false,
+}: {
+  run: SimulationResult;
+  cursor: number;
+  bare?: boolean;
+}) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const currentRef = useRef<HTMLTableRowElement>(null);
 
@@ -22,10 +30,12 @@ export function AccessLog({ run, cursor }: { run: SimulationResult; cursor: numb
   }, [cursor]);
 
   return (
-    <section className="flex h-full min-h-48 w-full min-w-0 flex-col">
-      <div className="border-b border-line px-3 py-2">
-        <SectionLabel>Memory access log</SectionLabel>
-      </div>
+    <section className="flex w-full min-w-0 flex-col">
+      {!bare && (
+        <div className="border-b border-line px-3 py-2">
+          <SectionLabel>Memory access log</SectionLabel>
+        </div>
+      )}
       <div ref={wrapRef} className="log-wrap min-h-0 flex-1">
         <table className="log-table">
           <thead>

@@ -45,7 +45,7 @@ const INITIAL = loadInitial();
 export function useLab() {
   const [script, setScript] = useState(BASIC_FIFO_SCRIPT);
   const [applied, setApplied] = useState<AppliedScript>(INITIAL);
-  const [cursor, setCursor] = useState(INITIAL.runs[0].steps.length - 1);
+  const [cursor, setCursor] = useState(resetCursor());
   const [active, setActive] = useState<AlgorithmName>(INITIAL.algorithms[0]);
   const [playing, setPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(700);
@@ -146,7 +146,7 @@ export function useLab() {
     setPlaying(false);
     const next = commit(example.script);
     if (!next) return;
-    setCursor(next.runs[0].steps.length - 1);
+    setCursor(resetCursor());
   }
 
   function compareAll() {

@@ -1,109 +1,109 @@
 import { metricsUpTo } from "../engine/metrics.ts";
 import { countPhrase, fewestFaultText, formatRatio } from "../lab/format.ts";
 import type { LabModel } from "../lab/useLab.ts";
+import { Filmstrip } from "./Filmstrip.tsx";
 import { MemoryTable } from "./MemoryTable.tsx";
 import { PlaybackBar } from "./PlaybackBar.tsx";
-import { SectionLabel } from "./SectionLabel.tsx";
+import { RamRack } from "./RamRack.tsx";
 
 export function ComparisonView({ lab }: { lab: LabModel }) {
   const scriptRuns = lab.applied.mode === "compare";
   const runs = scriptRuns ? lab.applied.runs : lab.studio;
   const best = runs ? Math.min(...runs.map((run) => run.metrics.faults)) : 0;
   const maxFaults = runs ? Math.max(...runs.map((run) => run.metrics.faults), 1) : 1;
+  const cursorStep = runs?.[0]?.steps[lab.cursor] ?? runs?.[0]?.steps[0];
+
+  function selectStep(next: number) {
+    if (lab.playing) lab.play();
+    lab.setCursor(next);
+  }
 
   return (
-    <div className="h-full overflow-auto p-3">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <SectionLabel>Algorithm comparison</SectionLabel>
-          <p className="mt-1 max-w-3xl text-[13px] text-muted">
-            Totals below are for the full reference string. The highlighted column is the step
-            being inspected. Optimal is a theoretical benchmark, not a practical replacement policy.
-          </p>
+    <div>
+      <div className="dock">
+        <div className="dock-row">
+          <PlaybackBar lab={lab} />
         </div>
-        <PlaybackBar lab={lab} />
       </div>
 
-      {scriptRuns && (
-        <p className="mb-3 text-[13px]">
-          The script compares {lab.applied.algorithms.join(", ")} on {lab.applied.pages.length} pages
-          and {lab.applied.frameCount} frames.
-        </p>
-      )}
-
-      {!scriptRuns && !runs && (
-        <div className="border border-line bg-surface-2 p-3">
-          <p className="text-[13px]">
-            The current script runs {lab.applied.algorithms.join(", ")} only. This view can run FIFO,
-            LRU, and Optimal on the same pages and frame count.
+      <div className="sheet">
+        {scriptRuns && (
+          <p className="text-[13px] text-muted">
+            {lab.applied.algorithms.join(", ")} on the same {lab.applied.pages.length} pages and{" "}
+            {lab.applied.frameCount} frames. Optimal is a theoretical benchmark.
           </p>
-          <button type="button" className="lab-btn mt-3" onClick={lab.compareAll} disabled={lab.dirty}>
-            Compare FIFO, LRU, and Optimal
-          </button>
-          {lab.dirty && (
-            <p className="mt-2 text-[13px] text-muted">Run the script first so the comparison matches the editor.</p>
-          )}
-        </div>
-      )}
+        )}
 
-      {!scriptRuns && runs && (
-        <p className="mb-3 text-[13px]">
-          FIFO, LRU, and Optimal on the last successful script: {lab.applied.pages.length} pages,{" "}
-          {lab.applied.frameCount} frames. The editor command is still {lab.applied.algorithms.join(", ")}.
-        </p>
-      )}
-
-      {runs && (
-        <div className="space-y-4">
-          <p className="text-[13px] font-semibold">{fewestFaultText(runs)}</p>
-          <div className="grid gap-3 lg:grid-cols-3">
-            {runs.map((run) => {
-              const through = metricsUpTo(run.steps, lab.cursor);
-              const fewest = run.metrics.faults === best;
-              return (
-                <article key={run.algorithm} className="border border-line bg-surface-2 p-3">
-                  <h3 className="text-sm font-semibold">{run.algorithm}</h3>
-                  {run.algorithm === "OPTIMAL" && (
-                    <p className="mt-1 text-[12px]">Theoretical benchmark</p>
-                  )}
-                  {fewest && <p className="mt-1 text-[12px] font-semibold">Fewest faults</p>}
-                  <p className="mt-2 font-mono text-[13px]">
-                    {run.metrics.faults} faults · {run.metrics.hits} hits
-                  </p>
-                  <p className="font-mono text-[12px] text-muted">
-                    Hit {formatRatio(run.metrics.hitRatio)} · Fault {formatRatio(run.metrics.faultRatio)}
-                  </p>
-                  <div className="mt-2 h-2 border border-line-soft bg-empty-bg" aria-hidden="true">
-                    <div
-                      className="h-full bg-ink"
-                      style={{ width: `${(run.metrics.faults / maxFaults) * 100}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 text-[12px] text-muted">
-                    {lab.cursor === 0
-                      ? "Before the first request: 0 faults, 0 hits"
-                      : `Through step ${lab.cursor}: ${countPhrase(through.faults, "fault")}, ${countPhrase(through.hits, "hit")}`}
-                  </p>
-                </article>
-              );
-            })}
+        {!scriptRuns && !runs && (
+          <div className="border border-line bg-surface-2 p-4">
+            <p className="text-[15px]">
+              This script runs {lab.applied.algorithms.join(", ")} only. Compare it with FIFO, LRU, and Optimal
+              on the same pages.
+            </p>
+            <button type="button" className="lab-btn mt-3" onClick={lab.compareAll} disabled={lab.dirty}>
+              Compare FIFO, LRU, and Optimal
+            </button>
+            {lab.dirty && (
+              <p className="mt-2 text-[13px] text-muted">Run the script first so the comparison matches the editor.</p>
+            )}
           </div>
+        )}
 
-          <div>
-            <SectionLabel>Aligned timeline</SectionLabel>
-            <div className="mt-2">
-              <MemoryTable
-                runs={runs}
-                cursor={lab.cursor}
-                onSelect={(next) => {
-                  if (lab.playing) lab.play();
-                  lab.setCursor(next);
-                }}
-              />
+        {runs && cursorStep && (
+          <>
+            <div>
+              <p className="text-lg font-semibold leading-snug">{fewestFaultText(runs)}</p>
+              <p className="mt-1 text-[13px] text-muted">
+                {cursorStep.step === 0
+                  ? "Press Play. Each column is that algorithm's memory at the same request."
+                  : `Request ${cursorStep.step}: page ${cursorStep.page}. Each column updates together.`}
+              </p>
             </div>
-          </div>
-        </div>
-      )}
+
+            <div className="grid gap-4 lg:grid-cols-3">
+              {runs.map((run) => {
+                const step = run.steps[lab.cursor] ?? run.steps[0];
+                const through = metricsUpTo(run.steps, lab.cursor);
+                const fewest = run.metrics.faults === best;
+                return (
+                  <article key={run.algorithm} className="flex flex-col gap-3 border border-line bg-surface p-3">
+                    <header className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h2 className="text-base font-semibold">{run.algorithm}</h2>
+                      <p className="font-mono text-sm">{run.metrics.faults} faults</p>
+                    </header>
+                    <p className="text-[12px] text-muted">
+                      Hit {formatRatio(run.metrics.hitRatio)} · Fault {formatRatio(run.metrics.faultRatio)}
+                    </p>
+                    <p className="min-h-5 text-[12px]">
+                      {run.algorithm === "OPTIMAL" && "Theoretical benchmark. "}
+                      {fewest && "Fewest faults."}
+                    </p>
+                    <RamRack step={step} size="compact" />
+                    <p className="text-[13px] leading-snug">{step.explanation}</p>
+                    <div className="h-1.5 bg-empty-bg" aria-hidden="true">
+                      <div className="h-full bg-ink" style={{ width: `${(run.metrics.faults / maxFaults) * 100}%` }} />
+                    </div>
+                    <p className="text-[12px] text-muted">
+                      {lab.cursor === 0
+                        ? "Before the first request: 0 faults, 0 hits"
+                        : `Through step ${lab.cursor}: ${countPhrase(through.faults, "fault")}, ${countPhrase(through.hits, "hit")}`}
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+
+            <Filmstrip run={runs[0]} cursor={lab.cursor} onSelect={selectStep} />
+
+            <details className="fold">
+              <summary>Aligned frame table</summary>
+              <div className="fold-body">
+                <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
+              </div>
+            </details>
+          </>
+        )}
+      </div>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export function PlaybackBar({ lab }: { lab: LabModel }) {
       >
         Back
       </button>
-      <button type="button" className="lab-btn" onClick={lab.play} disabled={!lab.canRun}>
+      <button type="button" className="lab-btn lab-btn-play" onClick={lab.play} disabled={!lab.canRun}>
         {lab.playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
         {lab.playing ? "Pause" : "Play"}
       </button>

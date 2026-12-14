@@ -39,16 +39,17 @@ npm run build
 
 ## How to use the lab
 
-The app opens on the Simulator with the Basic FIFO example already executed.
+The app opens on Playback with empty memory and the Basic FIFO script. Press Play to walk the reference string.
 
-- **Run** parses the script and shows the final step.
-- **Step** and **Back** move one request.
 - **Play** walks forward and stops on the last request. Speed is Slow, Normal, or Fast.
+- **Step** and **Back** move one request.
+- **Run** parses the script and shows the final step.
 - **Reset** returns to empty memory. The history is not recalculated.
+- The script editor, frame table, and access log sit below the stage.
 - **Ctrl+Enter** or **Cmd+Enter** runs the script from the editor.
 - A red line in the editor is the line the parser rejected. The script is not repaired.
-- **Comparison** shows the algorithms named by `compare`, or can run FIFO, LRU, and Optimal on the last successful reference string.
-- **Learning Center** explains the policies and runs Belady's anomaly at 3 and 4 frames.
+- **Compare** shows the algorithms named by `compare`, or can run FIFO, LRU, and Optimal on the last successful reference string. Each column is that algorithm's memory at the current request.
+- The Belady example states the 3-frame and 4-frame FIFO fault counts on the playback stage.
 
 Hit is green, a fault into an empty frame is amber, and a fault that evicts a page is red. Each color is also labeled.
 
@@ -123,7 +124,7 @@ src/pagescript/parser.ts    PageScript parser and line errors
 src/pagescript/examples.ts  the three built-in scripts
 src/pagescript/run.ts       runs one parsed script
 src/editor/ScriptEditor.tsx CodeMirror editor
-src/components/             simulator, comparison, learning center
+src/components/             playback stage, comparison, memory rack
 src/lab/useLab.ts           editor state and playback
 ```
 

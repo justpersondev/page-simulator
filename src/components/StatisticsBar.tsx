@@ -18,12 +18,12 @@ export function StatisticsBar({
 
   return (
     <div>
-      <p className="text-[12px] text-muted">{caption}</p>
-      <dl className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <p className="mb-2 text-[12px] text-muted">{caption}</p>
+      <dl className="stat-line">
         {items.map(([label, value]) => (
-          <div key={label} className="border border-line-soft bg-surface-2 px-2 py-1">
-            <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</dt>
-            <dd className="font-mono text-base">{value}</dd>
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { runSimulation } from "../engine/simulator.ts";
 import { metricsUpTo } from "../engine/metrics.ts";
 import { BELADY_PAGES } from "../engine/sequences.ts";
@@ -8,10 +9,11 @@ import { beladySummary } from "../lab/format.ts";
 import type { LabModel } from "../lab/useLab.ts";
 import { ScriptEditor } from "../editor/ScriptEditor.tsx";
 import { AccessLog } from "./AccessLog.tsx";
+import { EventCard } from "./EventCard.tsx";
+import { Filmstrip } from "./Filmstrip.tsx";
 import { MemoryTable } from "./MemoryTable.tsx";
 import { PlaybackBar } from "./PlaybackBar.tsx";
-import { RamView } from "./RamView.tsx";
-import { SectionLabel } from "./SectionLabel.tsx";
+import { RamRack } from "./RamRack.tsx";
 import { StatisticsBar } from "./StatisticsBar.tsx";
 
 export function SimulatorView({
@@ -21,6 +23,7 @@ export function SimulatorView({
   lab: LabModel;
   onLoadExample: (id: ExampleId) => void;
 }) {
+  const reduce = useReducedMotion();
   const step = lab.activeRun.steps[lab.cursor] ?? lab.activeRun.steps[0];
   const metrics = metricsUpTo(lab.activeRun.steps, lab.cursor);
   const selectedExample = EXAMPLES.find((example) => example.script === lab.script)?.id ?? "";
@@ -33,62 +36,33 @@ export function SimulatorView({
     ? "Before the first request"
     : `Through step ${lab.cursor} of ${lab.activeRun.pages.length}`;
 
+  function selectStep(next: number) {
+    if (lab.playing) lab.play();
+    lab.setCursor(next);
+  }
+
   return (
-    <div className="flex min-h-[40rem] w-full min-w-0 flex-col lg:h-full lg:min-h-0">
-      <div className="grid min-h-0 w-full min-w-0 flex-1 grid-cols-[minmax(0,1fr)] lg:grid-cols-[22rem_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_13.5rem]">
-        <section className="flex min-h-[22rem] w-full min-w-0 flex-col border-b border-line lg:min-h-0 lg:border-r lg:border-b-0">
-          <div className="flex w-full min-w-0 flex-col gap-2 border-b border-line px-3 py-2">
-            <div className="flex items-center justify-between gap-2">
-              <SectionLabel>Script editor</SectionLabel>
-              <select
-                aria-label="Examples"
-                className="lab-select"
-                value={selectedExample}
-                onChange={(event) => {
-                  const id = event.target.value;
-                  if (id === "basic-fifo" || id === "comparison" || id === "belady") {
-                    onLoadExample(id);
-                  }
-                }}
-              >
-                <option value="">Examples</option>
-                {EXAMPLES.map((example) => (
-                  <option key={example.id} value={example.id}>
-                    {example.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <PlaybackBar lab={lab} />
-          </div>
-          <div className="min-h-48 w-full min-w-0 flex-1 overflow-hidden">
-            <ScriptEditor
-              value={lab.script}
-              errorLine={lab.error?.line ?? null}
-              onChange={lab.setScript}
-              onRun={lab.run}
-            />
-          </div>
-          <p className={`border-t border-line px-3 py-2 text-[13px] ${lab.error ? "bg-replace-bg text-replace" : "text-muted"}`}>
-            {lab.error
-              ? lab.error.message
-              : lab.dirty
-                ? "Edited. Run to apply this script."
-                : "Ctrl+Enter or Cmd+Enter runs the script."}
-          </p>
-        </section>
-
-        <section className="min-h-0 w-full min-w-0 space-y-4 overflow-auto border-b border-line p-3">
-          <ul className="flex flex-wrap gap-2" aria-label="Color legend">
-            <li className="tag tag-hit">Hit</li>
-            <li className="tag tag-fault">Fault, empty frame</li>
-            <li className="tag tag-replace">Replaced</li>
-            <li className="tag tag-empty">Empty</li>
-          </ul>
-
+    <div>
+      <div className="dock">
+        <div className="dock-row">
+          <select
+            aria-label="Examples"
+            className="lab-select"
+            value={selectedExample}
+            onChange={(event) => {
+              const id = event.target.value;
+              if (id === "basic-fifo" || id === "comparison" || id === "belady") onLoadExample(id);
+            }}
+          >
+            <option value="">Examples</option>
+            {EXAMPLES.map((example) => (
+              <option key={example.id} value={example.id}>
+                {example.label}
+              </option>
+            ))}
+          </select>
           {lab.applied.algorithms.length > 1 && (
-            <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[12px] text-muted">Showing</span>
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Algorithm on stage">
               {lab.applied.algorithms.map((algorithm) => (
                 <button
                   key={algorithm}
@@ -102,51 +76,89 @@ export function SimulatorView({
               ))}
             </div>
           )}
+          <PlaybackBar lab={lab} />
+        </div>
+        {(lab.error || lab.dirty) && (
+          <p className={lab.error ? "dock-note dock-note-error" : "dock-note"} role={lab.error ? "alert" : undefined}>
+            {lab.error ? lab.error.message : "Edited. Run to apply this script."}
+          </p>
+        )}
+      </div>
 
-          <StatisticsBar metrics={metrics} caption={caption} />
+      <div className="sheet">
+        <section className="stage" aria-label="Memory playback">
+          <div className="request-plate">
+            <p className="kicker">{lab.active}</p>
+            <motion.p
+              key={`${lab.active}-${step.step}`}
+              className="page-token"
+              initial={reduce ? false : { opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              {step.page === null ? "–" : step.page}
+            </motion.p>
+            <p className="text-[12px] text-muted">
+              {step.step === 0 ? "Waiting" : `Step ${step.step} of ${lab.activeRun.pages.length}`}
+            </p>
+            <p className="text-[12px] text-muted">{lab.activeRun.frameCount} frames</p>
+          </div>
+          <RamRack step={step} />
+          <EventCard step={step} />
+        </section>
 
-          {fourFrames && (
-            <div className="border border-line bg-surface-2 p-3">
-              <SectionLabel>Belady's anomaly</SectionLabel>
-              <p className="mt-2 text-[13px]">
-                {beladySummary(lab.activeRun.metrics.faults, fourFrames.metrics.faults)}
-              </p>
-              <p className="mt-1 text-[12px] text-muted">
-                Full-run totals. Playback below follows the 3-frame script.
-              </p>
-              <dl className="mt-2 grid grid-cols-2 gap-2 text-[13px]">
-                <div className="border border-line-soft px-2 py-1">
-                  <dt>3 frames</dt>
-                  <dd className="font-mono">{lab.activeRun.metrics.faults} faults</dd>
-                </div>
-                <div className="border border-line-soft px-2 py-1">
-                  <dt>4 frames</dt>
-                  <dd className="font-mono">{fourFrames.metrics.faults} faults</dd>
-                </div>
-              </dl>
-            </div>
-          )}
+        <ul className="flex flex-wrap gap-2" aria-label="Color legend">
+          <li className="tag tag-hit">Hit</li>
+          <li className="tag tag-fault">Fault, empty frame</li>
+          <li className="tag tag-replace">Replaced</li>
+          <li className="tag tag-empty">Empty</li>
+        </ul>
 
-          <RamView step={step} />
+        <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
+        <StatisticsBar metrics={metrics} caption={caption} />
 
-          <div>
-            <SectionLabel>Page reference timeline</SectionLabel>
-            <div className="mt-2">
-              <MemoryTable
-                runs={[lab.activeRun]}
-                cursor={lab.cursor}
-                onSelect={(next) => {
-                  if (lab.playing) lab.play();
-                  lab.setCursor(next);
-                }}
+        {fourFrames && (
+          <aside className="border border-line bg-surface-2 p-4">
+            <p className="kicker">Belady's anomaly</p>
+            <p className="mt-2 text-[15px] leading-snug">
+              {beladySummary(lab.activeRun.metrics.faults, fourFrames.metrics.faults)}
+            </p>
+            <p className="mt-2 font-mono text-[13px] text-muted">
+              3 frames · {lab.activeRun.metrics.faults} faults · 4 frames · {fourFrames.metrics.faults} faults
+            </p>
+          </aside>
+        )}
+
+        <details className="fold">
+          <summary>Script</summary>
+          <div className="fold-body">
+            <div className="h-56 min-w-0">
+              <ScriptEditor
+                value={lab.script}
+                errorLine={lab.error?.line ?? null}
+                onChange={lab.setScript}
+                onRun={lab.run}
               />
             </div>
+            <p className="border-t border-line-soft px-3 py-2 text-[12px] text-muted">
+              Ctrl+Enter or Cmd+Enter runs the script.
+            </p>
           </div>
-        </section>
+        </details>
 
-        <section className="min-h-48 w-full min-w-0 lg:col-span-2 lg:min-h-0">
-          <AccessLog run={lab.activeRun} cursor={lab.cursor} />
-        </section>
+        <details className="fold">
+          <summary>Frame table</summary>
+          <div className="fold-body">
+            <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
+          </div>
+        </details>
+
+        <details className="fold">
+          <summary>Access log</summary>
+          <div className="fold-body fold-log">
+            <AccessLog run={lab.activeRun} cursor={lab.cursor} bare />
+          </div>
+        </details>
       </div>
     </div>
   );

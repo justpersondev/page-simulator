@@ -211,16 +211,9 @@ pre,
 
 .log-wrap {
   overflow: auto;
-  max-height: 18rem;
+  max-height: 28rem;
   min-width: 0;
   max-width: 100%;
-}
-
-@media (min-width: 1024px) {
-  .log-wrap {
-    max-height: none;
-    height: 100%;
-  }
 }
 
 .log-future {
@@ -260,4 +253,347 @@ pre,
   font-size: 12px;
   line-height: 1.5;
   white-space: pre-wrap;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 2.75rem;
+  padding: 0 0.85rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.tab-bar {
+  display: flex;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.tab-bar .lab-btn {
+  border: 0;
+  border-radius: 0;
+  border-right: 1px solid var(--line);
+}
+
+.tab-bar .lab-btn:last-child {
+  border-right: 0;
+}
+
+.lab-btn-play {
+  min-width: 5.75rem;
+  justify-content: center;
+  padding: 0.4rem 0.75rem;
+  font-weight: 600;
+}
+
+.dock {
+  position: sticky;
+  top: 2.75rem;
+  z-index: 15;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  padding: 0.65rem 0.85rem;
+}
+
+.dock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.dock-note {
+  margin: 0.5rem 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.dock-note-error {
+  color: var(--replace);
+}
+
+.sheet {
+  width: min(100%, 72rem);
+  margin: 0 auto;
+  padding: 1.25rem 0.85rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stage {
+  display: grid;
+  gap: 0.85rem;
+  align-items: stretch;
+}
+
+.request-plate {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+}
+
+.page-token {
+  display: grid;
+  place-items: center;
+  min-width: 4.75rem;
+  min-height: 4.75rem;
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  font-family: var(--mono);
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.ram-rack {
+  display: grid;
+  gap: 0.55rem;
+  align-items: stretch;
+}
+
+.ram-rack-stage,
+.ram-rack-compact {
+  padding: 0.7rem;
+  background: var(--ink);
+  border: 1px solid var(--ink);
+}
+
+.ram-rack-stage {
+  grid-template-columns: repeat(auto-fit, minmax(6.25rem, 1fr));
+}
+
+.ram-rack-compact {
+  grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+}
+
+.ram-slot {
+  position: relative;
+  display: flex;
+  min-height: 8.75rem;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 0.55rem 0.6rem 0.65rem;
+}
+
+.ram-rack-compact .ram-slot {
+  min-height: 6.25rem;
+}
+
+.slot-index {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.page-num {
+  margin: 0.2rem 0;
+  font-family: var(--mono);
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  line-height: 1;
+}
+
+.ram-rack-compact .page-num {
+  font-size: 1.65rem;
+}
+
+.slot-tag {
+  margin: 0;
+}
+
+.evict-ghost {
+  position: absolute;
+  top: 1.6rem;
+  right: 0.55rem;
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  color: var(--replace);
+  pointer-events: none;
+}
+
+.event-card {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  min-height: 9rem;
+}
+
+.event-kicker {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.event-hit .event-kicker { background: var(--hit-bg); color: var(--hit); }
+.event-fault .event-kicker { background: var(--fault-bg); color: var(--fault); }
+.event-replace .event-kicker { background: var(--replace-bg); color: var(--replace); }
+.event-start .event-kicker { background: var(--empty-bg); color: var(--empty); }
+
+.event-copy {
+  margin: 0;
+  padding: 0.85rem 0.95rem 0.35rem;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.event-facts {
+  display: flex;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0.35rem 0.95rem 0.9rem;
+}
+
+.event-facts dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.event-facts dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+}
+
+.film {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.film-chip {
+  display: flex;
+  min-width: 2.6rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  background: var(--surface-2);
+  padding: 0.3rem 0.35rem 0.35rem;
+  cursor: pointer;
+  font-family: var(--mono);
+}
+
+.film-chip.current {
+  border-color: var(--ink);
+  background: var(--mark);
+}
+
+.film-chip.future {
+  color: var(--muted);
+}
+
+.film-step {
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.film-page {
+  font-size: 14px;
+}
+
+.progress {
+  height: 3px;
+  margin-top: 0.35rem;
+  background: var(--line-soft);
+}
+
+.progress > div {
+  height: 100%;
+  background: var(--ink);
+}
+
+.stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.stat-line > div {
+  min-width: 5.4rem;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  padding: 0.3rem 0.55rem 0.35rem;
+}
+
+.stat-line dt {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stat-line dd {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+}
+
+.fold {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.fold summary {
+  cursor: pointer;
+  padding: 0.6rem 0.8rem;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.fold-body {
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+.fold-log .log-wrap {
+  max-height: 24rem;
+}
+
+@media (min-width: 860px) {
+  .stage {
+    grid-template-columns: 7.5rem minmax(0, 1fr) minmax(16rem, 22rem);
+  }
+
+  .request-plate {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
 }
