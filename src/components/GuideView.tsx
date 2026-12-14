@@ -135,7 +135,7 @@ export function GuideView() {
               <img src="/guide/table-fifo.png" alt="Full FIFO frame table for the Basic FIFO string, steps 1 to 12" />
               <figcaption>
                 The FIFO frame table after Run. Frame 1 ends on 5, frame 2 on 3, frame 3 on 4.
-                Step 12 is a hit and evicts nothing.
+                Step 12 is a hit. Nothing leaves RAM.
               </figcaption>
             </figure>
           </li>
@@ -192,13 +192,13 @@ export function GuideView() {
         <p>
           Press Play on Basic FIFO and stop at step 4. The frame table has only four columns.
           Page 4 has arrived, RAM is full, and FIFO removes page 1 because it was loaded first.
-          The column fills from frame 1 down to the evicted row. Steps 5 through 12 are not in
+          The column fills from frame 1 down to the result. Steps 5 through 12 are not in
           the table yet.
         </p>
         <figure>
           <img src="/guide/table-grow.png" alt="FIFO frame table after step 4, with only the first four columns" />
           <figcaption>
-            Step 4 of Basic FIFO. Memory is 4, 2, 3. Page 1 was evicted. Nothing after this request is filled in.
+            Step 4 of Basic FIFO. Memory is 4, 2, 3. Page 1 has left frame 1. Nothing after this request is filled in.
           </figcaption>
         </figure>
         <p>

@@ -134,18 +134,6 @@ export function MemoryTable({
                   );
                 })}
               </tr>
-              <tr>
-                <th scope="row">Evicted</th>
-                {columns.map((step) => (
-                  <td
-                    key={step.step}
-                    className={`${columnClass(step.step, cursor, arriving)} font-mono`}
-                    style={step.step === cursor ? delay(frameCount + 2) : undefined}
-                  >
-                    {step.evictedPage === null ? "–" : step.evictedPage}
-                  </td>
-                ))}
-              </tr>
             </Fragment>
             );
           })}
