@@ -7,11 +7,12 @@
  * The simulator gives every request its own step, so a normal run has no tie.
  */
 
-import type { FrameTable, ReplacementPolicy, VictimChoice } from "../../types.ts";
+import type { FrameTable, ReplacementPolicy } from "../../types.ts";
 
 export class LruReplacement implements ReplacementPolicy {
   readonly name = "LRU" as const;
-  private readonly lastUsed: number[];
+  /** Step number of the latest reference in each frame. */
+  readonly lastUsed: number[];
   private readonly loadedAt: number[];
 
   constructor(frameCount: number) {
@@ -28,7 +29,7 @@ export class LruReplacement implements ReplacementPolicy {
     this.loadedAt[frameIndex] = step;
   }
 
-  selectVictim(frames: FrameTable): VictimChoice {
+  selectVictim(frames: FrameTable): number {
     let victim = -1;
 
     for (let index = 0; index < frames.length; index += 1) {
@@ -52,48 +53,15 @@ export class LruReplacement implements ReplacementPolicy {
       throw new Error("LRU found no resident page to replace.");
     }
 
-    const evicted = frames[victim];
-    if (evicted === undefined || evicted === null) {
+    if (frames[victim] == null) {
       throw new Error("LRU selected an empty frame.");
     }
 
-    return {
-      frameIndex: victim,
-      reason: lruReason(evicted, frames, this.lastUsed, victim),
-    };
+    return victim;
   }
 }
 
 /** The simulator and the tests construct LRU through this function. */
 export function createLruPolicy(frameCount: number): ReplacementPolicy {
   return new LruReplacement(frameCount);
-}
-
-function lruReason(
-  evicted: number,
-  frames: FrameTable,
-  lastUsed: readonly number[],
-  victim: number,
-): string {
-  if (countResident(frames) === 1) {
-    return `LRU evicts page ${evicted} because it is the only resident page.`;
-  }
-
-  const tied = frames.some((page, index) => {
-    return page !== null && index !== victim && lastUsed[index] === lastUsed[victim];
-  });
-
-  if (tied) {
-    return `LRU evicts page ${evicted} because it is tied for least recently used, and it was loaded earlier than the other pages in the tie.`;
-  }
-
-  return `LRU evicts page ${evicted} because it has gone unused longer than the other resident pages.`;
-}
-
-function countResident(frames: FrameTable): number {
-  let count = 0;
-  for (const page of frames) {
-    if (page !== null) count += 1;
-  }
-  return count;
 }

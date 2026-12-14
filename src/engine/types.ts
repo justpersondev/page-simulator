@@ -53,17 +53,11 @@ export interface SimulationResult {
   readonly metrics: SimulationMetrics;
 }
 
-export interface VictimChoice {
-  /** Zero-based index of the frame to overwrite. */
-  readonly frameIndex: number;
-  /** One clause a student can read. The simulator turns it into a full sentence. */
-  readonly reason: string;
-}
-
 /**
  * Bookkeeping for one algorithm.
- * The simulator owns the frame table. The policy only tracks the extra
- * information that algorithm needs, such as arrival order or last use.
+ * The simulator owns the frame table and the sentence a student reads.
+ * The policy only tracks what that algorithm needs, such as arrival order
+ * or last use, and returns the frame to overwrite.
  */
 export interface ReplacementPolicy {
   readonly name: AlgorithmName;
@@ -72,10 +66,11 @@ export interface ReplacementPolicy {
   /** A page was loaded into this frame, either into an empty slot or after eviction. */
   onLoad(frameIndex: number, step: number): void;
   /**
-   * Memory is full. Return the frame to overwrite.
-   * `upcoming` is the rest of the reference string, which only Optimal reads.
+   * Memory is full. Return the zero-based frame to overwrite.
+   * `upcoming` is the rest of the reference string. Frame count, the current
+   * frames, and the step number are the other plain inputs a policy uses.
    */
-  selectVictim(frames: FrameTable, upcoming: readonly number[]): VictimChoice;
+  selectVictim(frames: FrameTable, upcoming: readonly number[]): number;
 }
 
 /** Frame 0 in the engine is frame 1 on screen. */

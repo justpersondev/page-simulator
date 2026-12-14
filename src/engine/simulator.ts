@@ -13,6 +13,7 @@
 
 import { createFifoPolicy } from "./algorithms/fifo/fifo.ts";
 import { createLruPolicy } from "./algorithms/lru/lru.ts";
+import { evictionReason } from "./explanations.ts";
 import { formatPercent, computeMetrics } from "./metrics.ts";
 import { createOptimalPolicy } from "./algorithms/optimal/optimal.ts";
 import { displayFrame } from "./types.ts";
@@ -93,15 +94,16 @@ export function runSimulation(
     }
 
     const upcoming = requests.slice(index + 1);
-    const victim = policy.selectVictim(frames, upcoming);
-    const evicted = frames[victim.frameIndex];
+    const frameIndex = policy.selectVictim(frames, upcoming);
+    const evicted = frames[frameIndex];
     if (evicted === undefined || evicted === null) {
       throw new Error("Replacement policy selected a frame that does not hold a page.");
     }
 
-    frames[victim.frameIndex] = page;
+    const reason = evictionReason(policy, frames, frameIndex, upcoming);
+    frames[frameIndex] = page;
     assertUniqueResident(frames);
-    policy.onLoad(victim.frameIndex, stepNumber);
+    policy.onLoad(frameIndex, stepNumber);
     steps.push(
       freezeStep({
         step: stepNumber,
@@ -109,9 +111,9 @@ export function runSimulation(
         result: "fault",
         replaced: true,
         frames: [...frames],
-        frameIndex: victim.frameIndex,
+        frameIndex,
         evictedPage: evicted,
-        explanation: `Page ${page} is not in memory. ${victim.reason} Loaded page ${page} into frame ${displayFrame(victim.frameIndex)}.`,
+        explanation: `Page ${page} is not in memory. ${reason} Loaded page ${page} into frame ${displayFrame(frameIndex)}.`,
       }),
     );
   }

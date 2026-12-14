@@ -6,7 +6,6 @@ export type {
   SimulationMetrics,
   SimulationResult,
   SimulationStep,
-  VictimChoice,
 } from "./types.ts";
 export { displayFrame } from "./types.ts";
 

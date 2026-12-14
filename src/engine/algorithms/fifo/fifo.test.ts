@@ -31,7 +31,7 @@ describe("FIFO", () => {
     policy.onLoad(2, 3);
     policy.onHit(0, 4);
 
-    expect(policy.selectVictim([1, 2, 3], []).frameIndex).toBe(0);
+    expect(policy.selectVictim([1, 2, 3], [])).toBe(0);
 
     const result = runSimulation([1, 2, 3, 1, 4], 3, "FIFO");
     expect(result.steps[4].result).toBe("hit");
@@ -49,6 +49,6 @@ describe("FIFO", () => {
     policy.onLoad(2, 3);
     policy.onLoad(0, 4);
 
-    expect(policy.selectVictim([4, 2, 3], []).frameIndex).toBe(1);
+    expect(policy.selectVictim([4, 2, 3], [])).toBe(1);
   });
 });

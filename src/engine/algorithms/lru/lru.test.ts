@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { evictionReason } from "../../explanations.ts";
 import { createLruPolicy } from "./lru.ts";
 import { COMPARISON_PAGES } from "../../sequences.ts";
 import { runSimulation } from "../../simulator.ts";
@@ -21,7 +22,7 @@ describe("LRU", () => {
     policy.onLoad(2, 3);
     policy.onHit(0, 4);
 
-    expect(policy.selectVictim([1, 2, 3], []).frameIndex).toBe(1);
+    expect(policy.selectVictim([1, 2, 3], [])).toBe(1);
 
     const result = runSimulation([1, 2, 3, 1, 4], 3, "LRU");
     expect(result.steps[4].result).toBe("hit");
@@ -37,8 +38,10 @@ describe("LRU", () => {
     policy.onLoad(0, 5);
     policy.onLoad(1, 5);
 
-    const choice = policy.selectVictim([1, 2], []);
-    expect(choice.frameIndex).toBe(0);
-    expect(choice.reason).toContain("tied for least recently used");
+    const frameIndex = policy.selectVictim([1, 2], []);
+    expect(frameIndex).toBe(0);
+    expect(evictionReason(policy, [1, 2], frameIndex, [])).toContain(
+      "tied for least recently used",
+    );
   });
 });

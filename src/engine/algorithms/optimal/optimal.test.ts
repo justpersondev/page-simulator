@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { evictionReason } from "../../explanations.ts";
 import { createOptimalPolicy } from "./optimal.ts";
 import { COMPARISON_PAGES } from "../../sequences.ts";
 import { runSimulation } from "../../simulator.ts";
@@ -20,9 +21,11 @@ describe("OPTIMAL", () => {
     policy.onLoad(1, 2);
     policy.onLoad(2, 3);
 
-    const choice = policy.selectVictim([1, 2, 3], [3, 2, 1]);
-    expect(choice.frameIndex).toBe(0);
-    expect(choice.reason).toContain("3 requests later");
+    const frameIndex = policy.selectVictim([1, 2, 3], [3, 2, 1]);
+    expect(frameIndex).toBe(0);
+    expect(evictionReason(policy, [1, 2, 3], frameIndex, [3, 2, 1])).toContain(
+      "3 requests later",
+    );
 
     const result = runSimulation([1, 2, 3, 4, 3, 2, 1], 3, "OPTIMAL");
     expect(result.steps[4].evictedPage).toBe(1);
@@ -46,9 +49,9 @@ describe("OPTIMAL", () => {
     policy.onLoad(0, 1);
     policy.onLoad(1, 2);
 
-    const choice = policy.selectVictim([1, 2], []);
-    expect(choice.frameIndex).toBe(0);
-    expect(choice.reason).toContain("loaded earlier");
+    const frameIndex = policy.selectVictim([1, 2], []);
+    expect(frameIndex).toBe(0);
+    expect(evictionReason(policy, [1, 2], frameIndex, [])).toContain("loaded earlier");
 
     const result = runSimulation([1, 2, 3], 2, "OPTIMAL");
     expect(result.steps[3].evictedPage).toBe(1);
