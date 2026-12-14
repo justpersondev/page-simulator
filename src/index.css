@@ -337,14 +337,6 @@ pre,
   gap: 0.7rem;
 }
 
-.brand-note {
-  display: none;
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-  white-space: nowrap;
-}
-
 .playback,
 .playback-main,
 .playback-side {
@@ -862,12 +854,6 @@ pre,
   align-items: center;
   gap: 0.35rem 0.5rem;
   margin: 0 0 0.25rem;
-}
-
-@media (min-width: 760px) {
-  .brand-note {
-    display: block;
-  }
 }
 
 @media (min-width: 860px) {

@@ -25,7 +25,6 @@ export default function App() {
       <header className="app-header">
         <div className="brand">
           <h1 className="truncate text-sm font-semibold">Page replacement simulator</h1>
-          <p className="brand-note">Watch one page request at a time</p>
         </div>
         <nav className="tab-bar" aria-label="Views">
           {VIEWS.map((item) => (
