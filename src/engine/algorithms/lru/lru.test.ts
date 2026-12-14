@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evictionReason } from "../../explanations.ts";
-import { createLruPolicy } from "./lru.ts";
+import { createLruPolicy } from "../../policies.ts";
 import { COMPARISON_PAGES } from "../../sequences.ts";
 import { runSimulation } from "../../simulator.ts";
 

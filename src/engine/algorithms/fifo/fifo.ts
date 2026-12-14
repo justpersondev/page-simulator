@@ -1,44 +1,17 @@
-/**
- * First In, First Out.
- *
- * The queue stores frame indexes in the order their current pages were loaded.
- * The front of the queue is the oldest page. A hit does not move that page.
- */
+// First in, first out.
 
-import type { FrameTable, ReplacementPolicy } from "../../types.ts";
+export class FifoReplacement {
+  queue: number[] = [];
 
-export class FifoReplacement implements ReplacementPolicy {
-  readonly name = "FIFO" as const;
-  private readonly arrivalOrder: number[] = [];
+  onHit(): void {}
 
-  onHit(): void {
-    // A later reference does not make a page newer under FIFO.
+  onLoad(index: number): void {
+    const at = this.queue.indexOf(index);
+    if (at !== -1) this.queue.splice(at, 1);
+    this.queue.push(index);
   }
 
-  onLoad(frameIndex: number): void {
-    // A replaced frame leaves its old place in line, then joins the back.
-    const previous = this.arrivalOrder.indexOf(frameIndex);
-    if (previous !== -1) {
-      this.arrivalOrder.splice(previous, 1);
-    }
-    this.arrivalOrder.push(frameIndex);
+  selectVictim(): number {
+    return this.queue[0];
   }
-
-  selectVictim(frames: FrameTable): number {
-    const frameIndex = this.arrivalOrder[0];
-    if (frameIndex === undefined) {
-      throw new Error("FIFO has no resident page to replace.");
-    }
-
-    if (frames[frameIndex] == null) {
-      throw new Error("FIFO queue points at an empty frame.");
-    }
-
-    return frameIndex;
-  }
-}
-
-/** The simulator and the tests construct FIFO through this function. */
-export function createFifoPolicy(): ReplacementPolicy {
-  return new FifoReplacement();
 }

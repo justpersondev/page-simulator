@@ -60,15 +60,13 @@ export interface SimulationResult {
  * or last use, and returns the frame to overwrite.
  */
 export interface ReplacementPolicy {
-  readonly name: AlgorithmName;
   /** A resident page was referenced. FIFO ignores this. LRU records the time. */
-  onHit(frameIndex: number, step: number): void;
+  onHit(index: number, step: number): void;
   /** A page was loaded into this frame, either into an empty slot or after eviction. */
-  onLoad(frameIndex: number, step: number): void;
+  onLoad(index: number, step: number): void;
   /**
    * Memory is full. Return the zero-based frame to overwrite.
-   * `upcoming` is the rest of the reference string. Frame count, the current
-   * frames, and the step number are the other plain inputs a policy uses.
+   * `upcoming` is the rest of the reference string.
    */
   selectVictim(frames: FrameTable, upcoming: readonly number[]): number;
 }

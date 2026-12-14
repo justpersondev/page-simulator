@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createFifoPolicy } from "./fifo.ts";
+import { createFifoPolicy } from "../../policies.ts";
 import { BELADY_PAGES, COMPARISON_PAGES } from "../../sequences.ts";
 import { runSimulation } from "../../simulator.ts";
 

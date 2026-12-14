@@ -11,11 +11,9 @@
  * empty memory snapshot.
  */
 
-import { createFifoPolicy } from "./algorithms/fifo/fifo.ts";
-import { createLruPolicy } from "./algorithms/lru/lru.ts";
 import { evictionReason } from "./explanations.ts";
 import { formatPercent, computeMetrics } from "./metrics.ts";
-import { createOptimalPolicy } from "./algorithms/optimal/optimal.ts";
+import { createFifoPolicy, createLruPolicy, createOptimalPolicy } from "./policies.ts";
 import { displayFrame } from "./types.ts";
 import type {
   AlgorithmName,

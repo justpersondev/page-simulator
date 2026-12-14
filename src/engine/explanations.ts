@@ -3,8 +3,9 @@
  * The algorithm classes choose a frame. This file says why, in the same words.
  */
 
+import { FifoReplacement } from "./algorithms/fifo/fifo.ts";
 import { LruReplacement } from "./algorithms/lru/lru.ts";
-import { nextUseDistance } from "./algorithms/optimal/optimal.ts";
+import { OptimalReplacement } from "./algorithms/optimal/optimal.ts";
 import type { FrameTable, ReplacementPolicy } from "./types.ts";
 
 export function evictionReason(
@@ -15,30 +16,32 @@ export function evictionReason(
 ): string {
   const evicted = frames[victim];
   if (evicted === undefined || evicted === null) {
-    throw new Error(`${policy.name} selected an empty frame.`);
+    throw new Error(`${policyName(policy)} selected an empty frame.`);
   }
 
-  switch (policy.name) {
-    case "FIFO":
-      return fifoReason(evicted, frames);
-    case "LRU":
-      return lruReason(evicted, frames, lruClock(policy), victim);
-    case "OPTIMAL":
-      return optimalReason(
-        evicted,
-        victim,
-        frames.map((page) => nextUseDistance(page, upcoming)),
-      );
-    default: {
-      const unknown: never = policy.name;
-      throw new Error(`Unknown algorithm "${String(unknown)}".`);
-    }
+  if (policy instanceof FifoReplacement) return fifoReason(evicted, frames);
+  if (policy instanceof LruReplacement) return lruReason(evicted, frames, policy.last, victim);
+  if (policy instanceof OptimalReplacement) {
+    return optimalReason(
+      evicted,
+      victim,
+      frames.map((page) => nextUseDistance(page, upcoming)),
+    );
   }
+  throw new Error("Unknown replacement policy.");
 }
 
-function lruClock(policy: ReplacementPolicy): readonly number[] {
-  if (policy instanceof LruReplacement) return policy.lastUsed;
-  throw new Error("LRU explanation expected an LruReplacement policy.");
+function policyName(policy: ReplacementPolicy): string {
+  if (policy instanceof FifoReplacement) return "FIFO";
+  if (policy instanceof LruReplacement) return "LRU";
+  if (policy instanceof OptimalReplacement) return "OPTIMAL";
+  return "Replacement";
+}
+
+function nextUseDistance(page: number | null, upcoming: readonly number[]): number | null {
+  if (page === null) return null;
+  const next = upcoming.indexOf(page);
+  return next === -1 ? Number.POSITIVE_INFINITY : next;
 }
 
 function fifoReason(evicted: number, frames: FrameTable): string {

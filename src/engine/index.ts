@@ -9,10 +9,11 @@ export type {
 } from "./types.ts";
 export { displayFrame } from "./types.ts";
 
-export { FifoReplacement, createFifoPolicy } from "./algorithms/fifo/fifo.ts";
-export { LruReplacement, createLruPolicy } from "./algorithms/lru/lru.ts";
+export { FifoReplacement } from "./algorithms/fifo/fifo.ts";
+export { LruReplacement } from "./algorithms/lru/lru.ts";
 export { computeMetrics, formatPercent, metricsUpTo } from "./metrics.ts";
-export { OptimalReplacement, createOptimalPolicy } from "./algorithms/optimal/optimal.ts";
+export { OptimalReplacement } from "./algorithms/optimal/optimal.ts";
+export { createFifoPolicy, createLruPolicy, createOptimalPolicy } from "./policies.ts";
 export { BELADY_PAGES, COMPARISON_PAGES } from "./sequences.ts";
 export {
   formatTrace,
