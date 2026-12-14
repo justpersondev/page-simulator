@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createOptimalPolicy } from "./optimal.ts";
-import { COMPARISON_PAGES } from "./sequences.ts";
-import { runSimulation } from "./simulator.ts";
+import { COMPARISON_PAGES } from "../../sequences.ts";
+import { runSimulation } from "../../simulator.ts";
 
 describe("OPTIMAL", () => {
   it("reports 9 faults for the textbook comparison string with 3 frames", () => {

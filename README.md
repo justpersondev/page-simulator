@@ -130,9 +130,10 @@ Read the folders in this order during a viva. The screen does not choose victims
 src/engine/                 1. Page replacement, with no React
   types.ts                  shared types and displayFrame
   validate.ts               frame-count and page checks
-  fifo.ts                   FIFO arrival queue
-  lru.ts                    LRU last-use times
-  optimal.ts                future-reference selection
+  algorithms/fifo/fifo.ts   class FifoReplacement
+  algorithms/lru/lru.ts     class LruReplacement
+  algorithms/optimal/optimal.ts
+                            class OptimalReplacement
   simulator.ts              request loop, snapshots, playback cursor
   metrics.ts                hit ratio and fault ratio
   sequences.ts              reference strings, without expected answers
