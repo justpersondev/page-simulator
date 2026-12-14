@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { SimulationResult } from "../engine/types.ts";
 import { metricsUpTo } from "../engine/metrics.ts";
 import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../lab/format.ts";
 import { playOutcome, primeSound } from "../lab/sound.ts";
@@ -8,11 +9,23 @@ import { MemoryTable } from "./MemoryTable.tsx";
 import { PlaybackBar } from "./PlaybackBar.tsx";
 import { RamRack } from "./RamRack.tsx";
 
+function rankByFaults(runs: readonly SimulationResult[]) {
+  const sorted = runs
+    .map((run, index) => ({ run, index }))
+    .sort((a, b) => a.run.metrics.faults - b.run.metrics.faults || a.index - b.index);
+  const faults = sorted.map((entry) => entry.run.metrics.faults);
+  return sorted.map((entry, index) => ({
+    run: entry.run,
+    rank: new Set(faults.slice(0, index + 1)).size,
+  }));
+}
+
 export function ComparisonView({ lab }: { lab: LabModel }) {
   const scriptRuns = lab.applied.mode === "compare";
   const runs = scriptRuns ? lab.applied.runs : lab.studio;
   const best = runs ? Math.min(...runs.map((run) => run.metrics.faults)) : 0;
   const maxFaults = runs ? Math.max(...runs.map((run) => run.metrics.faults), 1) : 1;
+  const ranked = runs ? rankByFaults(runs) : [];
   const cursorStep = runs?.[0]?.steps[lab.cursor] ?? runs?.[0]?.steps[0];
   const heard = useRef(lab.cursor);
 
@@ -71,43 +84,88 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
             <div>
               <p className="text-lg font-semibold leading-snug">{fewestFaultText(runs)}</p>
               <p className="mt-1 text-[13px] text-muted">
+                Ranked by faults over the full reference string. Fewer faults is better.
                 {cursorStep.step === 0
-                  ? "Press Play. Each column is that algorithm's memory at the same request."
-                  : `Request ${cursorStep.step}: page ${cursorStep.page}. Each column updates together.`}
+                  ? " Press Play to watch the same request in every memory."
+                  : ` Request ${cursorStep.step} is page ${cursorStep.page}.`}
               </p>
             </div>
 
-            <section className="min-w-0" id="frame-table">
-              <p className="kicker">Frame table</p>
-              <p className="pane-hint">
-                Each request adds one column to FIFO, LRU, and Optimal together. The frames in that column fill in order.
-              </p>
-              <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
-            </section>
+            <ol className="rank-list" aria-label="Ranking by page faults">
+              {ranked.map(({ run, rank }) => {
+                const winner = run.metrics.faults === best;
+                return (
+                  <li key={run.algorithm} className={winner ? "rank-row rank-row-best" : "rank-row"}>
+                    <span className="rank-place">{rank}</span>
+                    <span className="rank-name">
+                      {run.algorithm}
+                      {winner && <span className="tag tag-hit">Best</span>}
+                      {run.algorithm === "OPTIMAL" && <span className="rank-note">Theoretical benchmark</span>}
+                    </span>
+                    <span className="rank-metric">
+                      <span className="rank-figure">{run.metrics.faults}</span>
+                      <span className="rank-label">Faults</span>
+                    </span>
+                    <span className="rank-metric">
+                      <span className="rank-figure">{formatRatio(run.metrics.hitRatio)}</span>
+                      <span className="rank-label">Hit ratio</span>
+                    </span>
+                    <span className="rank-metric">
+                      <span className="rank-figure">{formatRatio(run.metrics.faultRatio)}</span>
+                      <span className="rank-label">Fault ratio</span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
 
             <div className="grid gap-4 lg:grid-cols-3">
-              {runs.map((run) => {
+              {ranked.map(({ run, rank }) => {
                 const step = run.steps[lab.cursor] ?? run.steps[0];
                 const through = metricsUpTo(run.steps, lab.cursor);
-                const fewest = run.metrics.faults === best;
+                const winner = run.metrics.faults === best;
                 return (
-                  <article key={run.algorithm} className="flex flex-col gap-3 border border-line bg-surface p-3">
-                    <header className="flex flex-wrap items-baseline justify-between gap-2">
-                      <h2 className="text-base font-semibold">{run.algorithm}</h2>
-                      <p className="font-mono text-sm">{run.metrics.faults} faults</p>
+                  <article
+                    key={run.algorithm}
+                    className={winner ? "compare-card compare-card-best" : "compare-card"}
+                  >
+                    <header className="flex flex-wrap items-center justify-between gap-2">
+                      <h2 className="flex items-center gap-2 text-base font-semibold">
+                        <span className="rank-place">{rank}</span>
+                        {run.algorithm}
+                      </h2>
+                      {winner && <span className="tag tag-hit">Best</span>}
                     </header>
-                    <p className="text-[12px] text-muted">
-                      Hit {formatRatio(run.metrics.hitRatio)} · Fault {formatRatio(run.metrics.faultRatio)}
-                    </p>
+                    <dl className="compare-metrics">
+                      <div>
+                        <dt>Faults</dt>
+                        <dd>{run.metrics.faults}</dd>
+                      </div>
+                      <div>
+                        <dt>Hits</dt>
+                        <dd>{run.metrics.hits}</dd>
+                      </div>
+                      <div>
+                        <dt>Hit ratio</dt>
+                        <dd>{formatRatio(run.metrics.hitRatio)}</dd>
+                      </div>
+                      <div>
+                        <dt>Fault ratio</dt>
+                        <dd>{formatRatio(run.metrics.faultRatio)}</dd>
+                      </div>
+                    </dl>
                     <p className="min-h-5 text-[12px]">
                       {run.algorithm === "OPTIMAL" && "Theoretical benchmark. "}
-                      {fewest && "Fewest faults."}
+                      {winner ? "Fewest faults over the full string." : `${countPhrase(run.metrics.faults - best, "more fault")} than the best.`}
                     </p>
+                    <div className="h-2 border border-line-soft bg-empty-bg" aria-hidden="true">
+                      <div
+                        className={winner ? "h-full bg-hit" : "h-full bg-ink"}
+                        style={{ width: `${(run.metrics.faults / maxFaults) * 100}%` }}
+                      />
+                    </div>
                     <RamRack step={step} size="compact" />
                     <p className="text-[13px] leading-snug">{step.explanation}</p>
-                    <div className="h-1.5 bg-empty-bg" aria-hidden="true">
-                      <div className="h-full bg-ink" style={{ width: `${(run.metrics.faults / maxFaults) * 100}%` }} />
-                    </div>
                     <p className="text-[12px] text-muted">
                       {lab.cursor === 0
                         ? "Before the first request: 0 faults, 0 hits"
@@ -119,6 +177,14 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
             </div>
 
             <Filmstrip run={runs[0]} cursor={lab.cursor} onSelect={selectStep} />
+
+            <section className="min-w-0" id="frame-table">
+              <p className="kicker">Frame table</p>
+              <p className="pane-hint">
+                Each request adds one column to FIFO, LRU, and Optimal together. The frames in that column fill in order.
+              </p>
+              <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
+            </section>
           </>
         )}
       </div>

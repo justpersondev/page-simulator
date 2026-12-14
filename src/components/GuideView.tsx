@@ -246,7 +246,7 @@ export function GuideView() {
         <p>
           Say: “Optimal faults least because it knows the future. LRU uses recent history. FIFO only
           remembers arrival order, so a page used a moment ago can still be the one that leaves.”
-          The frame table is above the three memories. It writes the same new column for FIFO, LRU,
+          The ranking is above the three memories. The frame table below them writes the same new column for FIFO, LRU,
           and Optimal at the same moment. You do not open anything to see it.
         </p>
         <figure>
