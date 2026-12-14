@@ -96,11 +96,16 @@ export function SimulatorView({
             <ScriptEditor
               value={lab.script}
               errorLine={lab.error?.line ?? null}
+              activePageIndex={lab.dirty || lab.cursor === 0 ? null : lab.cursor - 1}
               onChange={lab.setScript}
               onRun={lab.run}
             />
           </div>
-          <p className="pane-hint">Ctrl+Enter or Cmd+Enter runs the script.</p>
+          <p className="pane-hint">
+            {lab.cursor === 0
+              ? "Press Play. The current page number lights up in the script."
+              : "The yellow number is the request on screen. Ctrl+Enter runs the script."}
+          </p>
         </aside>
 
         <div className="stage-pane">

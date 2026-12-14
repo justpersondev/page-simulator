@@ -15,9 +15,11 @@ import {
 } from "@codemirror/view";
 import type { DecorationSet } from "@codemirror/view";
 import { useEffect, useRef } from "react";
+import { pageTokenRange } from "./pageToken.ts";
 import { pageScriptSyntax } from "./language.ts";
 
 const setErrorLine = StateEffect.define<number | null>();
+const setActivePage = StateEffect.define<{ from: number; to: number } | null>();
 
 const errorLineField = StateField.define<DecorationSet>({
   create() {
@@ -34,6 +36,31 @@ const errorLineField = StateField.define<DecorationSet>({
       const lineNumber = Math.min(Math.max(effect.value, 1), transaction.state.doc.lines);
       const line = transaction.state.doc.line(lineNumber);
       next = Decoration.set([Decoration.line({ class: "cm-error-line" }).range(line.from)]);
+    }
+    return next;
+  },
+  provide: (field) => EditorView.decorations.from(field),
+});
+
+const activePageField = StateField.define<DecorationSet>({
+  create() {
+    return Decoration.none;
+  },
+  update(marks, transaction) {
+    let next = marks.map(transaction.changes);
+    for (const effect of transaction.effects) {
+      if (!effect.is(setActivePage)) continue;
+      if (effect.value === null || effect.value.from >= effect.value.to) {
+        next = Decoration.none;
+        continue;
+      }
+      const { from, to } = effect.value;
+      const doc = transaction.state.doc;
+      if (to > doc.length) {
+        next = Decoration.none;
+        continue;
+      }
+      next = Decoration.set([Decoration.mark({ class: "cm-page-current" }).range(from, to)]);
     }
     return next;
   },
@@ -66,6 +93,11 @@ const editorTheme = EditorView.theme({
   ".cm-activeLine": { backgroundColor: "var(--mark)" },
   ".cm-activeLineGutter": { backgroundColor: "var(--mark)" },
   ".cm-error-line": { backgroundColor: "#fecaca" },
+  ".cm-page-current": {
+    backgroundColor: "#fde047",
+    borderRadius: "2px",
+    fontWeight: "600",
+  },
   "&.cm-focused": {
     outline: "2px solid var(--ink)",
     outlineOffset: "-2px",
@@ -75,11 +107,13 @@ const editorTheme = EditorView.theme({
 interface ScriptEditorProps {
   value: string;
   errorLine: number | null;
+  /** Index into the pages list. Null before the first request, or when the script is unapplied. */
+  activePageIndex: number | null;
   onChange: (value: string) => void;
   onRun: () => void;
 }
 
-export function ScriptEditor({ value, errorLine, onChange, onRun }: ScriptEditorProps) {
+export function ScriptEditor({ value, errorLine, activePageIndex, onChange, onRun }: ScriptEditorProps) {
   const host = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
@@ -116,6 +150,7 @@ export function ScriptEditor({ value, errorLine, onChange, onRun }: ScriptEditor
           ]),
           ...pageScriptSyntax,
           errorLineField,
+          activePageField,
           editorTheme,
           EditorView.contentAttributes.of({ "aria-label": "PageScript editor" }),
           EditorView.updateListener.of((update) => {
@@ -148,6 +183,15 @@ export function ScriptEditor({ value, errorLine, onChange, onRun }: ScriptEditor
     if (!view) return;
     view.dispatch({ effects: setErrorLine.of(errorLine) });
   }, [errorLine]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const doc = view.state.doc.toString();
+    const range = activePageIndex === null ? null : pageTokenRange(doc, activePageIndex);
+    view.dispatch({ effects: setActivePage.of(range) });
+    if (range) view.dispatch({ effects: EditorView.scrollIntoView(range.from, { y: "nearest" }) });
+  }, [value, activePageIndex]);
 
   return <div ref={host} className="script-host" />;
 }

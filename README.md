@@ -39,7 +39,19 @@ npm run build
 
 ## How to use the lab
 
-The app opens on Playback with empty memory and the Basic FIFO script. Press Play to walk the reference string.
+The app opens on Playback with empty memory and the Basic FIFO script. Press Play to walk the reference string. The Guide tab is the presenter playbook: what to say, what each picture means, and how to run the lab with no network.
+
+## Offline
+
+The simulator runs in the browser. The production build caches itself on the first visit, so a later reload still plays with the network disconnected.
+
+```bash
+npm install
+npm run build
+npm run preview
+```
+
+`npm install` is the only step that needs a network. After the preview has loaded once, playback, sound, and the guide stay on this machine.
 
 - **Play** walks forward and stops on the last request. Speed is Slow, Normal, or Fast. While the page is in the air, the caption describes the trip. When it lands, the caption states the hit or the fault. A removed page leaves the frame marked Out.
 - **Sound** is on until you turn it off. A hit rises, a fault into an empty frame is one soft tone, and a replacement falls then settles. The words on screen still state the result.
