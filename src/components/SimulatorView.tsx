@@ -136,7 +136,7 @@ export function SimulatorView({
           <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
           <StatisticsBar metrics={metrics} caption={caption} />
 
-          {fourFrames && (
+          {fourFrames && !lab.dirty && (
             <aside className="border border-line bg-surface-2 p-4">
               <p className="kicker">Belady's anomaly</p>
               <p className="mt-2 text-[15px] leading-snug">

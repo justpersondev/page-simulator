@@ -70,6 +70,7 @@ export function useLab() {
 
   function updateScript(next: string) {
     setScript(next);
+    if (next !== applied.source) setStudio(null);
     if (!parsePageScript(next).ok) setPlaying(false);
   }
 

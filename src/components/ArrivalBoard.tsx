@@ -95,6 +95,7 @@ export function ArrivalBoard({
     const origin = originRef.current;
     const target = step.frameIndex === null ? null : frameRefs.current[step.frameIndex];
     if (!board || !origin || !target) {
+      onTraveling?.(false);
       setFlying(false);
       playOutcome(resultKind(step));
       return;

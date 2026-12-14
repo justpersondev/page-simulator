@@ -19,10 +19,11 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
   useEffect(() => {
     const from = heard.current;
     heard.current = lab.cursor;
-    if (lab.cursor !== from + 1) return;
-    const current = runs?.[0]?.steps[lab.cursor];
-    if (!current || current.result === "initial") return;
-    playOutcome(resultKind(current));
+    if (lab.cursor !== from + 1 || !runs) return;
+    const steps = runs.map((run) => run.steps[lab.cursor]).filter((step) => step !== undefined);
+    if (steps.length === 0 || steps.some((step) => step.result === "initial")) return;
+    const kind = resultKind(steps[0]);
+    if (steps.every((step) => resultKind(step) === kind)) playOutcome(kind);
   }, [lab.cursor, runs]);
 
   function selectStep(next: number) {
@@ -40,6 +41,9 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
       </div>
 
       <div className="sheet">
+        {lab.dirty && (
+          <p className="dock-note">Edited. Run to apply this script. These results are the last successful run.</p>
+        )}
         {scriptRuns && (
           <p className="text-[13px] text-muted">
             {lab.applied.algorithms.join(", ")} on the same {lab.applied.pages.length} pages and{" "}

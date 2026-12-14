@@ -37,7 +37,15 @@ export function MemoryTable({
   useEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap) return;
-    wrap.scrollLeft = wrap.scrollWidth;
+    const current = wrap.querySelector<HTMLElement>('[aria-current="step"]');
+    if (!current) {
+      wrap.scrollLeft = 0;
+      return;
+    }
+    const wrapRect = wrap.getBoundingClientRect();
+    const cellRect = current.getBoundingClientRect();
+    const delta = cellRect.left - wrapRect.left - wrap.clientWidth / 2 + cellRect.width / 2;
+    wrap.scrollLeft += delta;
   }, [cursor, runs]);
 
   if (!sample) return null;
