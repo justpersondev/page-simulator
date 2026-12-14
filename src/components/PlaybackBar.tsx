@@ -1,32 +1,39 @@
-import { Pause, Play, RotateCcw } from "lucide-react";
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { LabModel } from "../lab/useLab.ts";
+import { playOutcome, primeSound, setSoundEnabled, useSoundEnabled } from "../lab/sound.ts";
 
 export function PlaybackBar({ lab }: { lab: LabModel }) {
   const length = lab.activeRun.steps.length;
   const atEnd = lab.cursor >= length - 1;
   const atStart = lab.cursor === 0;
+  const soundOn = useSoundEnabled();
+
+  function gesture(action: () => void) {
+    primeSound();
+    action();
+  }
 
   return (
     <div className="flex flex-wrap items-center gap-1">
-      <button type="button" className="lab-btn" onClick={lab.run} disabled={!lab.canRun}>
+      <button type="button" className="lab-btn" onClick={() => gesture(lab.run)} disabled={!lab.canRun}>
         Run
       </button>
       <button
         type="button"
         className="lab-btn"
-        onClick={lab.back}
+        onClick={() => gesture(lab.back)}
         disabled={!lab.canRun || (!lab.dirty && atStart)}
       >
         Back
       </button>
-      <button type="button" className="lab-btn lab-btn-play" onClick={lab.play} disabled={!lab.canRun}>
+      <button type="button" className="lab-btn lab-btn-play" onClick={() => gesture(lab.play)} disabled={!lab.canRun}>
         {lab.playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
         {lab.playing ? "Pause" : "Play"}
       </button>
       <button
         type="button"
         className="lab-btn"
-        onClick={lab.step}
+        onClick={() => gesture(lab.step)}
         disabled={!lab.canRun || (!lab.dirty && atEnd)}
       >
         Step
@@ -34,7 +41,7 @@ export function PlaybackBar({ lab }: { lab: LabModel }) {
       <button
         type="button"
         className="lab-btn"
-        onClick={lab.reset}
+        onClick={() => gesture(lab.reset)}
         disabled={atStart && !lab.playing}
       >
         <RotateCcw size={14} aria-hidden="true" />
@@ -52,6 +59,21 @@ export function PlaybackBar({ lab }: { lab: LabModel }) {
           <option value={350}>Fast</option>
         </select>
       </label>
+      <button
+        type="button"
+        className={soundOn ? "lab-btn lab-btn-active" : "lab-btn"}
+        aria-pressed={soundOn}
+        aria-label={soundOn ? "Sound on" : "Sound off"}
+        onClick={() => {
+          primeSound();
+          const next = !soundOn;
+          setSoundEnabled(next);
+          if (next) playOutcome("hit");
+        }}
+      >
+        {soundOn ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
+        Sound
+      </button>
     </div>
   );
 }

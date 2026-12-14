@@ -1,5 +1,7 @@
+import { useEffect, useRef } from "react";
 import { metricsUpTo } from "../engine/metrics.ts";
-import { countPhrase, fewestFaultText, formatRatio } from "../lab/format.ts";
+import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../lab/format.ts";
+import { playOutcome, primeSound } from "../lab/sound.ts";
 import type { LabModel } from "../lab/useLab.ts";
 import { Filmstrip } from "./Filmstrip.tsx";
 import { MemoryTable } from "./MemoryTable.tsx";
@@ -12,8 +14,19 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
   const best = runs ? Math.min(...runs.map((run) => run.metrics.faults)) : 0;
   const maxFaults = runs ? Math.max(...runs.map((run) => run.metrics.faults), 1) : 1;
   const cursorStep = runs?.[0]?.steps[lab.cursor] ?? runs?.[0]?.steps[0];
+  const heard = useRef(lab.cursor);
+
+  useEffect(() => {
+    const from = heard.current;
+    heard.current = lab.cursor;
+    if (lab.cursor !== from + 1) return;
+    const current = runs?.[0]?.steps[lab.cursor];
+    if (!current || current.result === "initial") return;
+    playOutcome(resultKind(current));
+  }, [lab.cursor, runs]);
 
   function selectStep(next: number) {
+    primeSound();
     if (lab.playing) lab.play();
     lab.setCursor(next);
   }

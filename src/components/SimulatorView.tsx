@@ -5,6 +5,7 @@ import { BELADY_PAGES } from "../engine/sequences.ts";
 import { EXAMPLES } from "../pagescript/examples.ts";
 import type { ExampleId } from "../pagescript/examples.ts";
 import { beladySummary } from "../lab/format.ts";
+import { primeSound } from "../lab/sound.ts";
 import type { LabModel } from "../lab/useLab.ts";
 import { ScriptEditor } from "../editor/ScriptEditor.tsx";
 import { AccessLog } from "./AccessLog.tsx";
@@ -23,7 +24,9 @@ export function SimulatorView({
   lab: LabModel;
   onLoadExample: (id: ExampleId) => void;
 }) {
-  const step = lab.activeRun.steps[lab.cursor] ?? lab.activeRun.steps[0];
+  const steps = lab.activeRun.steps;
+  const step = steps[lab.cursor] ?? steps[0];
+  const previous = steps[Math.max(0, lab.cursor - 1)] ?? step;
   const metrics = metricsUpTo(lab.activeRun.steps, lab.cursor);
   const selectedExample = EXAMPLES.find((example) => example.script === lab.script)?.id ?? "";
   const fourFrames = useMemo(
@@ -36,6 +39,7 @@ export function SimulatorView({
     : `Through step ${lab.cursor} of ${lab.activeRun.pages.length}`;
 
   function selectStep(next: number) {
+    primeSound();
     if (lab.playing) lab.play();
     lab.setCursor(next);
   }
@@ -99,7 +103,7 @@ export function SimulatorView({
         </aside>
 
         <div className="stage-pane">
-          <ArrivalBoard step={step} />
+          <ArrivalBoard step={step} previous={previous} speedMs={lab.speedMs} />
           <EventCard step={step} algorithm={lab.active} />
 
           <ul className="flex flex-wrap gap-2" aria-label="Color legend">

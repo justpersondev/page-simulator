@@ -8,10 +8,19 @@ export function RamRack({
   step,
   size = "stage",
   frameRefs,
+  hold = false,
+  ghost = true,
+  blankIndex = null,
 }: {
   step: SimulationStep;
   size?: "stage" | "compact";
   frameRefs?: RefObject<(HTMLElement | null)[]>;
+  /** Keep the previous memory still while a page is in flight. */
+  hold?: boolean;
+  /** Draw the small leaving number. The stage draws its own. */
+  ghost?: boolean;
+  /** Hide this frame's page while the leaving chip carries it. */
+  blankIndex?: number | null;
 }) {
   const reduce = useReducedMotion();
 
@@ -21,8 +30,12 @@ export function RamRack({
       aria-label="Physical memory"
     >
       {step.frames.map((page, index) => {
-        const state = framePresentation(step, index);
+        const blank = blankIndex === index;
+        const state = blank
+          ? { kind: "empty" as const, label: "Empty", current: false }
+          : framePresentation(step, index);
         const leaving = state.current && step.replaced && step.evictedPage !== null;
+        const pageShown = blank ? null : page;
         return (
           <article
             key={index}
@@ -31,7 +44,7 @@ export function RamRack({
             }}
             className={`ram-slot frame frame-${state.kind} ${state.current ? "frame-current" : ""}`}
           >
-            {leaving && (
+            {ghost && !hold && leaving && (
               <motion.span
                 key={`${step.step}-leave-${step.evictedPage}`}
                 className="evict-ghost"
@@ -45,16 +58,16 @@ export function RamRack({
             )}
             <p className="slot-index">Frame {displayFrame(index)}</p>
             <p className="page-num">
-              {page === null ? (
+              {pageShown === null ? (
                 "–"
               ) : (
                 <motion.span
-                  key={`${step.step}-${index}-${page}`}
-                  initial={reduce || !state.current ? false : { opacity: 0, y: state.kind === "hit" ? 0 : -12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
+                  key={`${index}-${pageShown}`}
+                  initial={reduce || hold || !state.current ? false : { opacity: 0, scale: 0.92 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.16 }}
                 >
-                  {page}
+                  {pageShown}
                 </motion.span>
               )}
             </p>
