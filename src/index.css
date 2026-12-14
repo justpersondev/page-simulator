@@ -80,9 +80,23 @@ pre,
   border: 1px solid var(--line);
   border-radius: 4px;
   background: var(--surface-2);
+  color: var(--ink);
   padding: 0.25rem 0.5rem;
   font-size: 13px;
   line-height: 1.2;
+}
+
+.lab-select {
+  max-width: 100%;
+}
+
+.example-select {
+  min-width: 11.5rem;
+}
+
+.lab-select option {
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
 .lab-btn {
@@ -159,16 +173,24 @@ pre,
 }
 
 .cm-tooltip.cm-tooltip-autocomplete {
+  z-index: 40;
   border: 1px solid var(--line);
   border-radius: 4px;
-  background: var(--surface-2);
-  color: var(--ink);
+  background: #fffdf8;
+  color: #1c1917;
   font-family: var(--mono);
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.16);
 }
 
 .cm-tooltip-autocomplete ul li[aria-selected] {
   background: var(--ink);
   color: var(--surface);
+}
+
+.cm-completionDetail {
+  margin-left: 0.6rem;
+  color: #44403c;
+  font-style: normal;
 }
 
 .matrix {
@@ -802,6 +824,7 @@ pre,
 .editor-box {
   height: 16rem;
   min-width: 0;
+  overflow: visible;
   border: 1px solid var(--line);
 }
 

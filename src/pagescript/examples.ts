@@ -37,8 +37,7 @@ ${pagesLine(COMPARISON_PAGES)}
 compare FIFO LRU OPTIMAL
 `;
 
-export const BELADY_SCRIPT = `# The lab also runs these pages with 4 frames.
-frames 3
+export const BELADY_SCRIPT = `frames 3
 ${pagesLine(BELADY_PAGES)}
 use FIFO
 `;

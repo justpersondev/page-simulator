@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { resetCursor, runSimulation, stepBack, stepForward } from "../engine/simulator.ts";
 import type { AlgorithmName, SimulationResult } from "../engine/types.ts";
-import { BELADY_SCRIPT, BASIC_FIFO_SCRIPT, exampleById } from "../pagescript/examples.ts";
+import { BASIC_FIFO_SCRIPT, exampleById } from "../pagescript/examples.ts";
 import type { ExampleId } from "../pagescript/examples.ts";
 import { parsePageScript } from "../pagescript/parser.ts";
 import type { ScriptDiagnostic } from "../pagescript/parser.ts";
@@ -50,6 +50,7 @@ export function useLab() {
   const [playing, setPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(700);
   const [studio, setStudio] = useState<readonly SimulationResult[] | null>(null);
+  const [exampleId, setExampleId] = useState<ExampleId | "">("basic-fifo");
 
   const parsed = useMemo(() => parsePageScript(script), [script]);
   const error: ScriptDiagnostic | null = parsed.ok ? null : parsed.error;
@@ -70,6 +71,7 @@ export function useLab() {
 
   function updateScript(next: string) {
     setScript(next);
+    setExampleId((current) => (current !== "" && exampleById(current).script === next ? current : ""));
     if (next !== applied.source) setStudio(null);
     if (!parsePageScript(next).ok) setPlaying(false);
   }
@@ -143,6 +145,7 @@ export function useLab() {
 
   function loadExample(id: ExampleId) {
     const example = exampleById(id);
+    setExampleId(id);
     setScript(example.script);
     setPlaying(false);
     const next = commit(example.script);
@@ -173,7 +176,8 @@ export function useLab() {
     speedMs,
     setSpeedMs,
     studio,
-    showBelady: applied.source === BELADY_SCRIPT,
+    exampleId,
+    showBelady: exampleId === "belady" && script === applied.source,
     canRun: parsed.ok,
     run,
     step,

@@ -28,7 +28,7 @@ export function SimulatorView({
   const step = steps[lab.cursor] ?? steps[0];
   const previous = steps[Math.max(0, lab.cursor - 1)] ?? step;
   const metrics = metricsUpTo(lab.activeRun.steps, lab.cursor);
-  const selectedExample = EXAMPLES.find((example) => example.script === lab.script)?.id ?? "";
+  const selectedExample = lab.exampleId;
   const [traveling, setTraveling] = useState(false);
   const fourFrames = useMemo(
     () => (lab.showBelady ? runSimulation(BELADY_PAGES, 4, "FIFO") : null),
@@ -51,7 +51,7 @@ export function SimulatorView({
         <div className="dock-row">
           <select
             aria-label="Examples"
-            className="lab-select"
+            className="lab-select example-select"
             value={selectedExample}
             onChange={(event) => {
               const id = event.target.value;
@@ -116,8 +116,6 @@ export function SimulatorView({
             algorithm={lab.active}
             onTraveling={setTraveling}
           />
-          <EventCard step={step} previous={previous} algorithm={lab.active} traveling={traveling} />
-
           <section className="min-w-0" id="frame-table">
             <SectionLabel>Frame table</SectionLabel>
             <p className="pane-hint">
@@ -126,14 +124,16 @@ export function SimulatorView({
             <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
           </section>
 
+          <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
+
+          <EventCard step={step} previous={previous} algorithm={lab.active} traveling={traveling} />
+
           <ul className="flex flex-wrap gap-2" aria-label="Color legend">
             <li className="tag tag-hit">Hit</li>
             <li className="tag tag-fault">Fault, empty frame</li>
             <li className="tag tag-replace">Replaced</li>
             <li className="tag tag-empty">Empty</li>
           </ul>
-
-          <Filmstrip run={lab.activeRun} cursor={lab.cursor} onSelect={selectStep} />
           <StatisticsBar metrics={metrics} caption={caption} />
 
           {fourFrames && !lab.dirty && (

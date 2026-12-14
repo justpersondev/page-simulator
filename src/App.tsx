@@ -26,7 +26,7 @@ export default function App() {
     <div className="min-h-dvh w-full min-w-0 bg-bg text-ink">
       <header className="app-header">
         <div className="brand">
-          <h1 className="truncate text-sm font-semibold">PageScript Lab</h1>
+          <h1 className="truncate text-sm font-semibold">Page replacement simulator</h1>
           <p className="brand-note">Watch one page request at a time</p>
         </div>
         <nav className="tab-bar" aria-label="Views">

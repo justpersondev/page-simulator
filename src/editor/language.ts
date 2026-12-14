@@ -32,10 +32,10 @@ const pageScriptLanguage = StreamLanguage.define({
 });
 
 const pageScriptHighlight = HighlightStyle.define([
-  { tag: tags.comment, color: "#44403c" },
-  { tag: tags.keyword, color: "#1c1917", fontWeight: "600" },
-  { tag: tags.number, color: "#1c1917" },
-  { tag: tags.typeName, color: "#1c1917", fontWeight: "600" },
+  { tag: tags.comment, color: "#78716c", fontStyle: "italic" },
+  { tag: tags.keyword, color: "#1d4ed8", fontWeight: "700" },
+  { tag: tags.number, color: "#9a3412", fontWeight: "600" },
+  { tag: tags.typeName, color: "#14532d", fontWeight: "700" },
 ]);
 
 export const pageScriptSyntax = [

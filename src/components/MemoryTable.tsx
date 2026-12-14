@@ -44,8 +44,8 @@ export function MemoryTable({
     }
     const wrapRect = wrap.getBoundingClientRect();
     const cellRect = current.getBoundingClientRect();
-    const delta = cellRect.left - wrapRect.left - wrap.clientWidth / 2 + cellRect.width / 2;
-    wrap.scrollLeft += delta;
+    if (cellRect.right > wrapRect.right - 8) wrap.scrollLeft += cellRect.right - wrapRect.right + 12;
+    else if (cellRect.left < wrapRect.left + 8) wrap.scrollLeft -= wrapRect.left - cellRect.left + 12;
   }, [cursor, runs]);
 
   if (!sample) return null;

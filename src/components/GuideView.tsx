@@ -3,7 +3,7 @@ export function GuideView() {
     <article className="guide">
       <header className="guide-lead">
         <p className="kicker">Playbook</p>
-        <h2>How to explain PageScript Lab</h2>
+        <h2>How to explain the page replacement simulator</h2>
         <p>
           This is a browser simulator for page replacement. A process asks for pages one at a time.
           RAM has a fixed number of frames. You show what happens on a hit, on a fault into an empty
@@ -27,7 +27,7 @@ export function GuideView() {
           page leaves, and the new page takes the frame.
         </p>
         <p>
-          PageScript Lab runs that loop for FIFO, LRU, and Optimal. You edit a short script, press
+          The simulator runs that loop for FIFO, LRU, and Optimal. You edit a short script, press
           Play, and the same request is drawn as a page traveling from the process into a frame.
           The engine is pure TypeScript. The screen only displays the snapshots it returns.
         </p>
@@ -256,9 +256,9 @@ export function GuideView() {
           </figcaption>
         </figure>
         <p>
-          Then choose Belady’s Anomaly. The script is FIFO with 3 frames, 9 faults. The note under
-          the statistics runs the same string with 4 frames and gets 10 faults. Basic FIFO does not
-          show that note. Belady does, because its script is the one that asks for the 4-frame run.
+          Then choose Belady’s Anomaly. The script is the same three lines as Basic FIFO. The note
+          under the statistics runs those pages with 4 frames and gets 10 faults. Basic FIFO does
+          not show that note. Only the Belady example does.
         </p>
         <figure>
           <img src="/guide/belady.png" alt="Belady callout showing 9 faults with 3 frames and 10 faults with 4 frames" />

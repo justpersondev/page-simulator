@@ -70,4 +70,5 @@ export function pageScriptCompletion(context: CompletionContext): CompletionResu
 export const pageScriptAutocomplete = autocompletion({
   override: [pageScriptCompletion],
   activateOnTyping: true,
+  maxRenderedOptions: 8,
 });

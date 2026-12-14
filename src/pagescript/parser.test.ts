@@ -131,7 +131,7 @@ frames 10
       expect(result.ok, example.id).toBe(true);
     }
 
-    expect(BASIC_FIFO_SCRIPT).not.toBe(BELADY_SCRIPT);
+    expect(BASIC_FIFO_SCRIPT).toBe(BELADY_SCRIPT);
   });
 });
 
