@@ -1,0 +1,57 @@
+import { Pause, Play, RotateCcw } from "lucide-react";
+import type { LabModel } from "../lab/useLab.ts";
+
+export function PlaybackBar({ lab }: { lab: LabModel }) {
+  const length = lab.activeRun.steps.length;
+  const atEnd = lab.cursor >= length - 1;
+  const atStart = lab.cursor === 0;
+
+  return (
+    <div className="flex flex-wrap items-center gap-1">
+      <button type="button" className="lab-btn" onClick={lab.run} disabled={!lab.canRun}>
+        Run
+      </button>
+      <button
+        type="button"
+        className="lab-btn"
+        onClick={lab.back}
+        disabled={!lab.canRun || (!lab.dirty && atStart)}
+      >
+        Back
+      </button>
+      <button type="button" className="lab-btn" onClick={lab.play} disabled={!lab.canRun}>
+        {lab.playing ? <Pause size={14} aria-hidden="true" /> : <Play size={14} aria-hidden="true" />}
+        {lab.playing ? "Pause" : "Play"}
+      </button>
+      <button
+        type="button"
+        className="lab-btn"
+        onClick={lab.step}
+        disabled={!lab.canRun || (!lab.dirty && atEnd)}
+      >
+        Step
+      </button>
+      <button
+        type="button"
+        className="lab-btn"
+        onClick={lab.reset}
+        disabled={atStart && !lab.playing}
+      >
+        <RotateCcw size={14} aria-hidden="true" />
+        Reset
+      </button>
+      <label className="ml-1 inline-flex items-center gap-2 text-[13px]">
+        Speed
+        <select
+          className="lab-select"
+          value={lab.speedMs}
+          onChange={(event) => lab.setSpeedMs(Number(event.target.value))}
+        >
+          <option value={1200}>Slow</option>
+          <option value={700}>Normal</option>
+          <option value={350}>Fast</option>
+        </select>
+      </label>
+    </div>
+  );
+}

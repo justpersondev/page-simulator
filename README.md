@@ -1,16 +1,19 @@
 # PageScript Lab
 
-PageScript Lab is an operating-systems laboratory for page replacement. It shows how a fixed number of physical frames serves a sequence of virtual page references.
+PageScript Lab is an operating-systems laboratory for page replacement. It shows how a fixed set of physical frames serves a sequence of virtual page references.
 
-This phase contains the simulation engine and its tests. The script parser, editor, memory display, comparison screen, and learning notes come in later phases. Nothing here calls a server. Every algorithm runs in TypeScript on the machine where the project is installed.
+The algorithms run in the browser. There is no server, database, or account.
 
 ## Technology stack
 
 - React and TypeScript
 - Vite
+- Tailwind CSS
+- CodeMirror 6
+- Framer Motion
+- Lucide React
 - Vitest
-
-The interface libraries (Tailwind CSS, CodeMirror, and Framer Motion) are added with the screens that use them.
+- IBM Plex Sans and IBM Plex Mono, installed locally with `@fontsource`
 
 ## Installation
 
@@ -18,74 +21,40 @@ The interface libraries (Tailwind CSS, CodeMirror, and Framer Motion) are added 
 npm install
 ```
 
-## Run the tests
-
-```bash
-npm test
-```
-
-## Print the textbook traces
-
-```bash
-npm run trace
-```
-
-That command prints the memory table for the comparison string under FIFO, LRU, and Optimal, then the Belady string with 3 frames and with 4 frames.
-
-## Run the placeholder page
+## Run locally
 
 ```bash
 npm run dev
 ```
 
-The page only points at the engine. The simulator screen is not built yet.
+Other commands:
 
-## Frame numbers
-
-The engine stores frames in a zero-based array. Frame 1 on screen is index 0. `displayFrame(index)` adds one when a sentence or a label needs the student-facing number.
-
-## What one request does
-
-For every page reference, in this order:
-
-1. If the page is already in a frame, the request is a hit.
-2. Otherwise the page is loaded into the lowest-numbered empty frame. That is a fault, and nothing is evicted.
-3. If every frame is full, the selected algorithm chooses one resident page. That page is evicted, and the new page is loaded into the same frame. That is a fault with replacement.
-
-The same page is never stored in two frames. Each request appends a frozen snapshot, so moving backward through history does not run the algorithm again. Cursor 0 is the empty memory before the first request. Reset returns to that cursor.
-
-## Statistics
-
-```text
-Hit ratio   = (hits / requests) × 100
-Fault ratio = (faults / requests) × 100
+```bash
+npm test
+npm run trace
+npm run build
 ```
 
-Both ratios are 0 before the first request. The full-run totals are stored on the result. `metricsUpTo(steps, cursor)` recounts only the requests up to the cursor the student is looking at.
+`npm run trace` prints the textbook memory tables in the terminal.
 
-## FIFO
+## How to use the lab
 
-First In, First Out evicts the page that was loaded earliest.
+The app opens on the Simulator with the Basic FIFO example already executed.
 
-The policy keeps a queue of frame indexes. A load pushes the frame onto the back. A replacement removes that frame's old position and pushes it again, because the frame now holds a newly loaded page. A hit does not move the queue.
+- **Run** parses the script and shows the final step.
+- **Step** and **Back** move one request.
+- **Play** walks forward and stops on the last request. Speed is Slow, Normal, or Fast.
+- **Reset** returns to empty memory. The history is not recalculated.
+- **Ctrl+Enter** or **Cmd+Enter** runs the script from the editor.
+- A red line in the editor is the line the parser rejected. The script is not repaired.
+- **Comparison** shows the algorithms named by `compare`, or can run FIFO, LRU, and Optimal on the last successful reference string.
+- **Learning Center** explains the policies and runs Belady's anomaly at 3 and 4 frames.
 
-## LRU
-
-Least Recently Used evicts the page that has gone the longest without a reference.
-
-Each frame stores the step number of its latest reference. A hit updates that step. A load does too. The victim is the smallest step number. If two step numbers match, the page loaded earlier is evicted. A normal run does not hit that tie, because each request has its own step number.
-
-## Optimal
-
-Optimal evicts the resident page whose next use is farthest in the future. The distance is the number of requests until that page appears again. A page that never appears again is treated as farther than every page that does.
-
-If several resident pages are never used again, Optimal evicts the one that was loaded earliest. An operating system cannot implement this policy online, because it needs the future reference string. The lab uses it as a benchmark.
+Hit is green, a fault into an empty frame is amber, and a fault that evicts a page is red. Each color is also labeled.
 
 ## PageScript
 
-The configuration language is specified here and will be parsed in the next phase. The engine does not read script text yet. It receives a page array, a frame count, and an algorithm name.
-
-One command per line. Comments start with `#`. Empty lines are ignored.
+One command per line. `#` starts a comment, including after a command. Blank lines are ignored.
 
 ```text
 frames <1-10>
@@ -94,54 +63,68 @@ use <FIFO|LRU|OPTIMAL>
 compare <two or more algorithms>
 ```
 
-A script has exactly one `frames` command and exactly one `pages` command. It has either `use` or `compare`, not both. Algorithm names are case-insensitive. Invalid scripts are rejected with a line-specific message. They are not repaired.
+A script has exactly one `frames` command and exactly one `pages` command. It has either `use` or `compare`, not both. Names are case-insensitive. Page numbers are non-negative integers. Duplicate commands are errors.
 
 ```text
-# First simulation
+# Basic FIFO
 frames 3
-pages 7 0 1 2 0 3 0 4 2 3
+pages 1 2 3 4 1 2 5 1 2 3 4 5
 use FIFO
 ```
 
-`compare FIFO LRU OPTIMAL` runs every named algorithm on that same string.
-
-## Reference strings
-
-The comparison string, used with 3 frames:
-
 ```text
-7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1
+# Algorithm comparison
+frames 3
+pages 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1
+compare FIFO LRU OPTIMAL
 ```
 
-Published fault counts, checked by the tests and not stored in the engine:
+The third example is Belady's anomaly: the same reference string as Basic FIFO, run with 3 frames in the script and with 4 frames beside it.
 
-| Algorithm | Faults |
-| --- | ---: |
-| FIFO | 15 |
-| LRU | 12 |
-| Optimal | 9 |
+## Algorithms
 
-The Belady string:
+Every request follows the same loop in `src/engine/simulator.ts`:
+
+1. A page that is already resident is a hit.
+2. Otherwise it is loaded into the lowest-numbered empty frame.
+3. If memory is full, the selected policy chooses the victim.
+
+The same page is never stored in two frames. Each request stores a frozen snapshot. Playback only changes which snapshot is on screen.
+
+Frame numbers on screen start at 1. Inside the engine, frame 1 is index 0. `displayFrame()` adds one.
+
+**FIFO.** Evict the page that was loaded earliest. A hit does not change arrival order.
+
+**LRU.** Evict the page that has gone the longest without a reference. A hit updates that page's last-use step. If two steps match, the earlier load is evicted.
+
+**Optimal.** Evict the resident page whose next reference is farthest away. A page that never appears again is a candidate. If several pages never appear again, the one loaded earliest is evicted. Optimal needs the future reference string, so it is a benchmark, not a policy an operating system can run online.
+
+## Statistics
 
 ```text
-1 2 3 4 1 2 5 1 2 3 4 5
+Hit ratio   = (hits / requests) × 100
+Fault ratio = (faults / requests) × 100
 ```
 
-FIFO produces 9 faults with 3 frames and 10 faults with 4 frames.
+Both are 0 before the first request. The simulator shows the ratios through the current step. Comparison headline totals cover the full reference string.
 
 ## Project structure
 
 ```text
-src/engine/types.ts        shared types and the frame-number helper
-src/engine/validate.ts     frame-count and page checks
-src/engine/metrics.ts      hit ratio and fault ratio
-src/engine/fifo.ts         FIFO queue
-src/engine/lru.ts          LRU last-use times
-src/engine/optimal.ts      future-reference selection
-src/engine/simulator.ts    the request loop, snapshots, and playback cursor
-src/engine/sequences.ts    the two reference strings, without expected answers
-src/engine/index.ts        public exports
-scripts/trace.ts           prints the memory tables
+src/engine/types.ts         shared types and displayFrame
+src/engine/validate.ts      frame-count and page checks
+src/engine/metrics.ts       hit ratio and fault ratio
+src/engine/fifo.ts          FIFO arrival queue
+src/engine/lru.ts           LRU last-use times
+src/engine/optimal.ts       future-reference selection
+src/engine/simulator.ts     request loop, snapshots, playback cursor
+src/engine/sequences.ts     reference strings, without expected answers
+src/pagescript/parser.ts    PageScript parser and line errors
+src/pagescript/examples.ts  the three built-in scripts
+src/pagescript/run.ts       runs one parsed script
+src/editor/ScriptEditor.tsx CodeMirror editor
+src/components/             simulator, comparison, learning center
+src/lab/useLab.ts           editor state and playback
 ```
 
-React components will call `runSimulation`. They will not contain replacement decisions.
+The React components do not choose victims. They read the snapshots the engine returns.
