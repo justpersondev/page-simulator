@@ -117,6 +117,14 @@ export function SimulatorView({
           />
           <EventCard step={step} previous={previous} algorithm={lab.active} traveling={traveling} />
 
+          <section className="min-w-0" id="frame-table">
+            <SectionLabel>Frame table</SectionLabel>
+            <p className="pane-hint">
+              Each column is one request. The marked column is on screen now. Later columns stay dim until you reach them.
+            </p>
+            <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
+          </section>
+
           <ul className="flex flex-wrap gap-2" aria-label="Color legend">
             <li className="tag tag-hit">Hit</li>
             <li className="tag tag-fault">Fault, empty frame</li>
@@ -139,13 +147,6 @@ export function SimulatorView({
             </aside>
           )}
 
-          <section className="min-w-0">
-            <SectionLabel>Frame table</SectionLabel>
-            <p className="pane-hint">
-              Each column is one request. The marked column is on screen now. Later columns stay dim until you reach them.
-            </p>
-            <MemoryTable runs={[lab.activeRun]} cursor={lab.cursor} onSelect={selectStep} />
-          </section>
         </div>
 
         <aside className="log-pane">

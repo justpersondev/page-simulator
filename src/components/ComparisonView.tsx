@@ -73,6 +73,14 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
               </p>
             </div>
 
+            <section className="min-w-0" id="frame-table">
+              <p className="kicker">Frame table</p>
+              <p className="pane-hint">
+                FIFO, LRU, and Optimal on the same requests. The marked column is the step on screen.
+              </p>
+              <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
+            </section>
+
             <div className="grid gap-4 lg:grid-cols-3">
               {runs.map((run) => {
                 const step = run.steps[lab.cursor] ?? run.steps[0];
@@ -107,13 +115,6 @@ export function ComparisonView({ lab }: { lab: LabModel }) {
             </div>
 
             <Filmstrip run={runs[0]} cursor={lab.cursor} onSelect={selectStep} />
-
-            <details className="fold">
-              <summary>Aligned frame table</summary>
-              <div className="fold-body">
-                <MemoryTable runs={runs} cursor={lab.cursor} onSelect={selectStep} />
-              </div>
-            </details>
           </>
         )}
       </div>

@@ -69,8 +69,9 @@ export function GuideView() {
             <strong>Access log.</strong> One line appears per request. It does not list future steps.
           </li>
           <li>
-            <strong>Frame table.</strong> Below the stage. Each column is one request. The marked
-            column matches the screen. Later columns stay dim.
+            <strong>Frame table.</strong> Directly under the caption, not at the bottom of the page.
+            Each column is one request. The marked column matches the screen. Later columns stay dim
+            until you reach them. On Compare, FIFO, LRU, and Optimal are stacked in that same table.
           </li>
         </ul>
       </section>
@@ -126,7 +127,15 @@ export function GuideView() {
           <li>
             <strong>Step 12, page 5.</strong> “Page 5 is already in frame 1. Another hit. Over the
             whole string that is 12 requests, 3 hits, and 9 faults. Hit ratio 25 percent, fault
-            ratio 75 percent.” RAM is 5, 3, 4.
+            ratio 75 percent.” RAM is 5, 3, 4. Then scroll only as far as the frame table and walk
+            the columns: three faults into empty frames, then replacements, then the hits.
+            <figure>
+              <img src="/guide/table-fifo.png" alt="Full FIFO frame table for the Basic FIFO string, steps 1 to 12" />
+              <figcaption>
+                The FIFO frame table after Run. Frame 1 ends on 5, frame 2 on 3, frame 3 on 4.
+                Step 12 is a hit and evicts nothing.
+              </figcaption>
+            </figure>
           </li>
         </ol>
         <p>
@@ -176,7 +185,15 @@ export function GuideView() {
         <p>
           Say: “Optimal faults least because it knows the future. LRU uses recent history. FIFO only
           remembers arrival order, so a page used a moment ago can still be the one that leaves.”
+          The frame table under the three memories shows every algorithm on the same columns. You do
+          not open anything to see it.
         </p>
+        <figure>
+          <img src="/guide/table-compare.png" alt="Frame table with FIFO, LRU, and Optimal rows for the comparison string" />
+          <figcaption>
+            One table, three policies. FIFO finishes with 15 faults, LRU with 12, Optimal with 9.
+          </figcaption>
+        </figure>
         <p>
           Then choose Belady’s Anomaly. The script is FIFO with 3 frames, 9 faults. The note beside
           it runs the same string with 4 frames and gets 10 faults.

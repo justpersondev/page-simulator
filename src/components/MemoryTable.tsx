@@ -62,12 +62,17 @@ export function MemoryTable({
           {runs.map((run) => (
             <Fragment key={run.algorithm}>
               <tr>
-                <th scope="colgroup" colSpan={requests.length + 1} className="matrix-group">
+                <th scope="colgroup" className="matrix-group">
                   {run.algorithm}
                   {run.algorithm === "OPTIMAL" && (
-                    <span className="ml-2 tag tag-resident">Theoretical benchmark</span>
+                    <span className="mt-1 block text-[10px] font-sans font-normal normal-case tracking-normal">
+                      Theoretical benchmark
+                    </span>
                   )}
                 </th>
+                {requests.map((step) => (
+                  <td key={step.step} className="matrix-group" />
+                ))}
               </tr>
               {run.steps[0].frames.map((_, frameIndex) => (
                 <tr key={`${run.algorithm}-${frameIndex}`}>

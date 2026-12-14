@@ -186,8 +186,17 @@ pre,
   text-align: left;
 }
 
-.matrix th.matrix-group {
+.matrix th.matrix-group,
+.matrix td.matrix-group {
+  background: var(--mark);
   text-align: left;
+}
+
+.matrix th.matrix-group {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 7.5rem;
 }
 
 .matrix .col-current {
