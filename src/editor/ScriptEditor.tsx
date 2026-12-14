@@ -16,6 +16,7 @@ import {
 import type { DecorationSet } from "@codemirror/view";
 import { useEffect, useRef } from "react";
 import { pageTokenRange } from "./pageToken.ts";
+import { pageScriptAutocomplete } from "./complete.ts";
 import { pageScriptSyntax } from "./language.ts";
 
 const setErrorLine = StateEffect.define<number | null>();
@@ -118,6 +119,7 @@ export function ScriptEditor({ value, errorLine, activePageIndex, onChange, onRu
   const viewRef = useRef<EditorView | null>(null);
   const onChangeRef = useRef(onChange);
   const onRunRef = useRef(onRun);
+  const applyingExternal = useRef(false);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -149,12 +151,14 @@ export function ScriptEditor({ value, errorLine, activePageIndex, onChange, onRu
             },
           ]),
           ...pageScriptSyntax,
+          pageScriptAutocomplete,
           errorLineField,
           activePageField,
           editorTheme,
           EditorView.contentAttributes.of({ "aria-label": "PageScript editor" }),
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) onChangeRef.current(update.state.doc.toString());
+            if (applyingExternal.current || !update.docChanged) return;
+            onChangeRef.current(update.state.doc.toString());
           }),
         ],
       }),
@@ -173,9 +177,16 @@ export function ScriptEditor({ value, errorLine, activePageIndex, onChange, onRu
     const view = viewRef.current;
     if (!view) return;
     if (view.state.doc.toString() === value) return;
-    view.dispatch({
-      changes: { from: 0, to: view.state.doc.length, insert: value },
-    });
+    applyingExternal.current = true;
+    try {
+      view.dispatch({
+        changes: { from: 0, to: view.state.doc.length, insert: value },
+        selection: { anchor: 0 },
+      });
+      view.scrollDOM.scrollTop = 0;
+    } finally {
+      applyingExternal.current = false;
+    }
   }, [value]);
 
   useEffect(() => {

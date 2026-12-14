@@ -80,14 +80,14 @@ compare <two or more algorithms>
 A script has exactly one `frames` command and exactly one `pages` command. It has either `use` or `compare`, not both. Names are case-insensitive. Page numbers are non-negative integers. Duplicate commands are errors.
 
 ```text
-# Basic FIFO
 frames 3
 pages 1 2 3 4 1 2 5 1 2 3 4 5
 use FIFO
 ```
 
+Basic LRU is the same pages with `use LRU`. Basic Optimal is the same pages with `use OPTIMAL`. Choosing an example replaces the editor contents.
+
 ```text
-# Algorithm comparison
 frames 3
 pages 7 0 1 2 0 3 0 4 2 3 0 3 2 1 2 0 1 7 0 1
 compare FIFO LRU OPTIMAL

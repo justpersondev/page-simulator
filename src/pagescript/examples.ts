@@ -17,37 +17,27 @@ function pagesLine(pages: readonly number[]): string {
   return `pages ${pages.join(" ")}`;
 }
 
-export const BASIC_FIFO_SCRIPT = `# Basic FIFO
-frames 3
+export const BASIC_FIFO_SCRIPT = `frames 3
 ${pagesLine(BELADY_PAGES)}
 use FIFO
 `;
 
-export const BASIC_LRU_SCRIPT = `# Basic LRU
-# Same pages and frames as Basic FIFO.
-frames 3
+export const BASIC_LRU_SCRIPT = `frames 3
 ${pagesLine(BELADY_PAGES)}
 use LRU
 `;
 
-export const BASIC_OPTIMAL_SCRIPT = `# Basic Optimal
-# Same pages and frames as Basic FIFO.
-# Optimal is a benchmark. It reads the future reference string.
-frames 3
+export const BASIC_OPTIMAL_SCRIPT = `frames 3
 ${pagesLine(BELADY_PAGES)}
 use OPTIMAL
 `;
 
-export const COMPARISON_SCRIPT = `# Algorithm comparison
-frames 3
+export const COMPARISON_SCRIPT = `frames 3
 ${pagesLine(COMPARISON_PAGES)}
 compare FIFO LRU OPTIMAL
 `;
 
-export const BELADY_SCRIPT = `# Belady's Anomaly
-# FIFO on this string can fault more often with more frames.
-# This script is the 3-frame run. The lab also runs 4 frames.
-frames 3
+export const BELADY_SCRIPT = `frames 3
 ${pagesLine(BELADY_PAGES)}
 use FIFO
 `;

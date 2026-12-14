@@ -172,10 +172,13 @@ export function GuideView() {
         </ul>
         <p>
           The Examples menu is five scripts: Basic FIFO, Basic LRU, Basic Optimal, Algorithm
-          Comparison, and Belady’s Anomaly. The first three keep you on Playback so you can present
-          one policy at a time. The name above the process box changes with the script, so the
+          Comparison, and Belady’s Anomaly. Choosing one replaces the whole script. The previous
+          commands and comments are removed. Each of the first three is only three lines:
+          frames, pages, and use. The name above the process box changes with the script, so the
           audience can see LRU or OPTIMAL without opening Compare. Say: “I have not changed the
-          reference string. Only the policy changed, and the victims changed with it.”
+          reference string. Only the policy changed, and the victims changed with it.” While you
+          type your own script, the editor offers frames, pages, use, compare, and the three
+          algorithm names.
         </p>
       </section>
 

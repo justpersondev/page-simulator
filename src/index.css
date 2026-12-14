@@ -158,6 +158,19 @@ pre,
   overflow: auto;
 }
 
+.cm-tooltip.cm-tooltip-autocomplete {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--ink);
+  color: var(--surface);
+}
+
 .matrix {
   border-collapse: collapse;
   font-size: 12px;
