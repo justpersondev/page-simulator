@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import type { SimulationResult } from "../engine/types.ts";
-import { resultKind, resultLabel, tagClass } from "../lab/format.ts";
+import type { SimulationResult } from "../../engine/types.ts";
+import { resultKind, resultLabel, tagClass } from "../../lab/format.ts";
 
 export function AccessLog({ run, cursor }: { run: SimulationResult; cursor: number }) {
   const wrapRef = useRef<HTMLDivElement>(null);

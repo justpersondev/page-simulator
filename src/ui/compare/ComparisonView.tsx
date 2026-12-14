@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
-import type { SimulationResult } from "../engine/types.ts";
-import { metricsUpTo } from "../engine/metrics.ts";
-import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../lab/format.ts";
-import { playOutcome, primeSound } from "../lab/sound.ts";
-import type { LabModel } from "../lab/useLab.ts";
-import { Filmstrip } from "./Filmstrip.tsx";
-import { MemoryTable } from "./MemoryTable.tsx";
-import { PlaybackBar } from "./PlaybackBar.tsx";
-import { RamRack } from "./RamRack.tsx";
+import type { SimulationResult } from "../../engine/types.ts";
+import { metricsUpTo } from "../../engine/metrics.ts";
+import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../../lab/format.ts";
+import { playOutcome, primeSound } from "../../lab/sound.ts";
+import type { LabModel } from "../../lab/useLab.ts";
+import { Filmstrip } from "../shared/Filmstrip.tsx";
+import { MemoryTable } from "../shared/MemoryTable.tsx";
+import { PlaybackBar } from "../shared/PlaybackBar.tsx";
+import { RamRack } from "../shared/RamRack.tsx";
 
 function rankByFaults(runs: readonly SimulationResult[]) {
   const sorted = runs

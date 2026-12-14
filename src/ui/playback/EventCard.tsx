@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
-import type { AlgorithmName, SimulationStep } from "../engine/types.ts";
-import { formatMemory, narration, resultKind, travelNarration } from "../lab/format.ts";
+import type { AlgorithmName, SimulationStep } from "../../engine/types.ts";
+import { formatMemory, narration, resultKind, travelNarration } from "../../lab/format.ts";
 
 export function EventCard({
   step,

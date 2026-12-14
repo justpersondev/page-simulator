@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { ComparisonView } from "./components/ComparisonView.tsx";
-import { GuideView } from "./components/GuideView.tsx";
-import { SimulatorView } from "./components/SimulatorView.tsx";
+import { ComparisonView } from "./ui/compare/ComparisonView.tsx";
+import { GuideView } from "./ui/guide/GuideView.tsx";
+import { SimulatorView } from "./ui/playback/SimulatorView.tsx";
 import type { ExampleId } from "./pagescript/examples.ts";
 import { useLab } from "./lab/useLab.ts";
 

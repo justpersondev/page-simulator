@@ -124,21 +124,31 @@ Both are 0 before the first request. The simulator shows the ratios through the 
 
 ## Project structure
 
-```text
-src/engine/types.ts         shared types and displayFrame
-src/engine/validate.ts      frame-count and page checks
-src/engine/metrics.ts       hit ratio and fault ratio
-src/engine/fifo.ts          FIFO arrival queue
-src/engine/lru.ts           LRU last-use times
-src/engine/optimal.ts       future-reference selection
-src/engine/simulator.ts     request loop, snapshots, playback cursor
-src/engine/sequences.ts     reference strings, without expected answers
-src/pagescript/parser.ts    PageScript parser and line errors
-src/pagescript/examples.ts  the three built-in scripts
-src/pagescript/run.ts       runs one parsed script
-src/editor/ScriptEditor.tsx CodeMirror editor
-src/components/             playback stage, comparison, memory rack
-src/lab/useLab.ts           editor state and playback
-```
+Read the folders in this order during a viva. The screen does not choose victims. It reads the snapshots the engine returns.
 
-The React components do not choose victims. They read the snapshots the engine returns.
+```text
+src/engine/                 1. Page replacement, with no React
+  types.ts                  shared types and displayFrame
+  validate.ts               frame-count and page checks
+  fifo.ts                   FIFO arrival queue
+  lru.ts                    LRU last-use times
+  optimal.ts                future-reference selection
+  simulator.ts              request loop, snapshots, playback cursor
+  metrics.ts                hit ratio and fault ratio
+  sequences.ts              reference strings, without expected answers
+src/pagescript/             2. The script language
+  parser.ts                 commands, line errors
+  examples.ts               FIFO, LRU, Optimal, comparison, Belady
+  run.ts                    runs one parsed script
+src/lab/                    3. What the screen remembers
+  useLab.ts                 editor text, cursor, playback
+  format.ts                 sentences and colors
+  sound.ts                  hit, fault, and replacement tones
+src/ui/                     4. What the group points at
+  playback/                 RAM, caption, frame table, access log
+  compare/                  ranking and the three memories
+  guide/                    the presenter playbook
+  editor/                   script editor, highlight, completion
+  shared/                   pieces used by more than one screen
+src/App.tsx                 tabs: Playback, Compare, Guide
+```

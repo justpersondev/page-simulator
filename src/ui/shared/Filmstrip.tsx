@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { SimulationResult } from "../engine/types.ts";
+import type { SimulationResult } from "../../engine/types.ts";
 
 export function Filmstrip({
   run,

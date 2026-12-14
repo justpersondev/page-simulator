@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BASIC_FIFO_SCRIPT } from "../pagescript/examples.ts";
+import { BASIC_FIFO_SCRIPT } from "../../pagescript/examples.ts";
 import { pageTokenRange } from "./pageToken.ts";
 
 describe("pageTokenRange", () => {

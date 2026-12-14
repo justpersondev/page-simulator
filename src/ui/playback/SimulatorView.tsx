@@ -1,20 +1,20 @@
 import { useMemo, useState } from "react";
-import { runSimulation } from "../engine/simulator.ts";
-import { metricsUpTo } from "../engine/metrics.ts";
-import { BELADY_PAGES } from "../engine/sequences.ts";
-import { EXAMPLES } from "../pagescript/examples.ts";
-import type { ExampleId } from "../pagescript/examples.ts";
-import { beladySummary } from "../lab/format.ts";
-import { primeSound } from "../lab/sound.ts";
-import type { LabModel } from "../lab/useLab.ts";
+import { runSimulation } from "../../engine/simulator.ts";
+import { metricsUpTo } from "../../engine/metrics.ts";
+import { BELADY_PAGES } from "../../engine/sequences.ts";
+import { EXAMPLES } from "../../pagescript/examples.ts";
+import type { ExampleId } from "../../pagescript/examples.ts";
+import { beladySummary } from "../../lab/format.ts";
+import { primeSound } from "../../lab/sound.ts";
+import type { LabModel } from "../../lab/useLab.ts";
 import { ScriptEditor } from "../editor/ScriptEditor.tsx";
 import { AccessLog } from "./AccessLog.tsx";
 import { ArrivalBoard } from "./ArrivalBoard.tsx";
 import { EventCard } from "./EventCard.tsx";
-import { Filmstrip } from "./Filmstrip.tsx";
-import { MemoryTable } from "./MemoryTable.tsx";
-import { PlaybackBar } from "./PlaybackBar.tsx";
-import { SectionLabel } from "./SectionLabel.tsx";
+import { Filmstrip } from "../shared/Filmstrip.tsx";
+import { MemoryTable } from "../shared/MemoryTable.tsx";
+import { PlaybackBar } from "../shared/PlaybackBar.tsx";
+import { SectionLabel } from "../shared/SectionLabel.tsx";
 import { StatisticsBar } from "./StatisticsBar.tsx";
 
 export function SimulatorView({
