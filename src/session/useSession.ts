@@ -6,11 +6,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { resetCursor, runSimulation, stepBack, stepForward } from "../engine/simulator.ts";
 import type { AlgorithmName, SimulationResult } from "../engine/types.ts";
-import { BASIC_FIFO_SCRIPT, exampleById } from "../pagescript/examples.ts";
-import type { ExampleId } from "../pagescript/examples.ts";
-import { parsePageScript } from "../pagescript/parser.ts";
-import type { ScriptDiagnostic } from "../pagescript/parser.ts";
-import { runProgram } from "../pagescript/run.ts";
+import { BASIC_FIFO_SCRIPT, exampleById } from "../script/examples.ts";
+import type { ExampleId } from "../script/examples.ts";
+import { parseScript } from "../script/parser.ts";
+import type { ScriptDiagnostic } from "../script/parser.ts";
+import { runProgram } from "../script/run.ts";
 
 interface AppliedScript {
   readonly source: string;
@@ -22,7 +22,7 @@ interface AppliedScript {
 }
 
 function applySource(source: string): AppliedScript | null {
-  const parsed = parsePageScript(source);
+  const parsed = parseScript(source);
   if (!parsed.ok) return null;
   return {
     source,
@@ -42,17 +42,17 @@ function loadInitial(): AppliedScript {
 
 const INITIAL = loadInitial();
 
-export function useLab() {
+export function useSession() {
   const [script, setScript] = useState(BASIC_FIFO_SCRIPT);
   const [applied, setApplied] = useState<AppliedScript>(INITIAL);
   const [cursor, setCursor] = useState(resetCursor());
   const [active, setActive] = useState<AlgorithmName>(INITIAL.algorithms[0]);
   const [playing, setPlaying] = useState(false);
   const [speedMs, setSpeedMs] = useState(700);
-  const [studio, setStudio] = useState<readonly SimulationResult[] | null>(null);
+  const [comparisonRuns, setComparisonRuns] = useState<readonly SimulationResult[] | null>(null);
   const [exampleId, setExampleId] = useState<ExampleId | "">("basic-fifo");
 
-  const parsed = useMemo(() => parsePageScript(script), [script]);
+  const parsed = useMemo(() => parseScript(script), [script]);
   const error: ScriptDiagnostic | null = parsed.ok ? null : parsed.error;
   const dirty = script !== applied.source;
   const activeRun = applied.runs.find((run) => run.algorithm === active) ?? applied.runs[0];
@@ -72,15 +72,15 @@ export function useLab() {
   function updateScript(next: string) {
     setScript(next);
     setExampleId((current) => (current !== "" && exampleById(current).script === next ? current : ""));
-    if (next !== applied.source) setStudio(null);
-    if (!parsePageScript(next).ok) setPlaying(false);
+    if (next !== applied.source) setComparisonRuns(null);
+    if (!parseScript(next).ok) setPlaying(false);
   }
 
   function commit(source: string): AppliedScript | null {
     const next = applySource(source);
     if (!next) return null;
     setApplied(next);
-    setStudio(null);
+    setComparisonRuns(null);
     setActive(next.algorithms[0]);
     return next;
   }
@@ -158,7 +158,7 @@ export function useLab() {
     const runs = (["FIFO", "LRU", "OPTIMAL"] as const).map((algorithm) =>
       runSimulation(applied.pages, applied.frameCount, algorithm),
     );
-    setStudio(runs);
+    setComparisonRuns(runs);
   }
 
   return {
@@ -175,7 +175,7 @@ export function useLab() {
     playing,
     speedMs,
     setSpeedMs,
-    studio,
+    comparisonRuns,
     exampleId,
     showBelady: exampleId === "belady" && script === applied.source,
     canRun: parsed.ok,
@@ -189,4 +189,4 @@ export function useLab() {
   };
 }
 
-export type LabModel = ReturnType<typeof useLab>;
+export type Session = ReturnType<typeof useSession>;

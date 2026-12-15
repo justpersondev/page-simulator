@@ -1,5 +1,5 @@
-import type { SimulationMetrics } from "../../engine/types.ts";
-import { formatRatio } from "../../lab/format.ts";
+import type { SimulationMetrics } from "../engine/types.ts";
+import { formatRatio } from "../session/labels.ts";
 
 export function StatisticsBar({
   metrics,

@@ -1,8 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
-import type { SimulationResult } from "../../engine/types.ts";
-import { displayFrame } from "../../engine/types.ts";
-import { resultKind, resultLabel, tagClass } from "../../lab/format.ts";
+import type { SimulationResult } from "../engine/types.ts";
+import { displayFrame } from "../engine/types.ts";
+import { resultKind, resultLabel, tagClass } from "../session/labels.ts";
 
 function columnClass(stepNumber: number, cursor: number, arriving: boolean): string {
   const current = stepNumber === cursor ? "col-current" : "";

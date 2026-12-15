@@ -1,13 +1,13 @@
 import { useEffect, useRef } from "react";
-import type { SimulationResult } from "../../engine/types.ts";
-import { metricsUpTo } from "../../engine/metrics.ts";
-import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../../lab/format.ts";
-import { playOutcome, primeSound } from "../../lab/sound.ts";
-import type { LabModel } from "../../lab/useLab.ts";
-import { Filmstrip } from "../shared/Filmstrip.tsx";
-import { MemoryTable } from "../shared/MemoryTable.tsx";
-import { PlaybackBar } from "../shared/PlaybackBar.tsx";
-import { RamRack } from "../shared/RamRack.tsx";
+import type { SimulationResult } from "../engine/types.ts";
+import { metricsUpTo } from "../engine/metrics.ts";
+import { countPhrase, fewestFaultText, formatRatio, resultKind } from "../session/labels.ts";
+import { playOutcome, primeSound } from "../session/sound.ts";
+import type { Session } from "../session/useSession.ts";
+import { PlaybackBar } from "../playback/PlaybackBar.tsx";
+import { Filmstrip } from "../screen/Filmstrip.tsx";
+import { MemoryTable } from "../screen/MemoryTable.tsx";
+import { RamRack } from "../screen/RamRack.tsx";
 
 function rankByFaults(runs: readonly SimulationResult[]) {
   const sorted = runs
@@ -20,9 +20,9 @@ function rankByFaults(runs: readonly SimulationResult[]) {
   }));
 }
 
-export function ComparisonView({ lab }: { lab: LabModel }) {
+export function ComparisonView({ lab }: { lab: Session }) {
   const scriptRuns = lab.applied.mode === "compare";
-  const runs = scriptRuns ? lab.applied.runs : lab.studio;
+  const runs = scriptRuns ? lab.applied.runs : lab.comparisonRuns;
   const best = runs ? Math.min(...runs.map((run) => run.metrics.faults)) : 0;
   const maxFaults = runs ? Math.max(...runs.map((run) => run.metrics.faults), 1) : 1;
   const ranked = runs ? rankByFaults(runs) : [];

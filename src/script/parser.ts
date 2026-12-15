@@ -7,7 +7,7 @@
 import type { AlgorithmName } from "../engine/types.ts";
 import { MAX_PAGE_COUNT } from "../engine/validate.ts";
 
-export interface PageScriptProgram {
+export interface ScriptProgram {
   readonly frameCount: number;
   readonly pages: readonly number[];
   readonly mode: "use" | "compare";
@@ -22,7 +22,7 @@ export interface ScriptDiagnostic {
 }
 
 export type ParseResult =
-  | { readonly ok: true; readonly program: PageScriptProgram }
+  | { readonly ok: true; readonly program: ScriptProgram }
   | { readonly ok: false; readonly error: ScriptDiagnostic };
 
 type Command =
@@ -33,7 +33,7 @@ type Command =
 
 const COMMANDS = ["frames", "pages", "use", "compare"] as const;
 
-export function parsePageScript(source: string): ParseResult {
+export function parseScript(source: string): ParseResult {
   const lines = source.split(/\r?\n/);
   let frameCount: number | null = null;
   let pages: readonly number[] | null = null;

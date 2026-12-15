@@ -20,9 +20,9 @@ Frame numbers on screen start at 1. Inside the engine, frame 1 is index 0. `disp
 
 ```text
 script text
-    pagescript/parser.ts          reads frames, pages, use or compare
-    pagescript/run.ts             calls runSimulation once per algorithm
-    lab/useLab.ts                 stores the results and the step index
+    script/parser.ts             reads frames, pages, use or compare
+    script/run.ts                 calls runSimulation once per algorithm
+    session/useSession.ts         stores the results and the step index
          |
          v
 engine/simulator.ts              the shared loop
@@ -36,8 +36,8 @@ engine/simulator.ts              the shared loop
          v
 frozen steps[]                  each step has frames, hit or fault, explanation
          |
-         +-- Playback (ui/playback)     shows one algorithm, one step index
-         +-- Compare  (ui/compare)      shows several algorithms, same step index
+         +-- Playback (playback/)       shows one algorithm, one step index
+         +-- Compare  (compare/)        shows several algorithms, same step index
 ```
 
 The screen does not choose a victim. It reads a snapshot that the engine already stored.
@@ -370,17 +370,17 @@ That function looks at the class of the object:
 
 Hit sentences and empty-frame sentences are written directly in `simulator.ts`. They do not go through `explanations.ts`, because no victim was chosen.
 
-The screen does not rewrite these strings. For a replacement, `narration` in `src/lab/format.ts` shows `step.explanation` as the line to say aloud.
+The screen does not rewrite these strings. For a replacement, `narration` in `src/session/labels.ts` shows `step.explanation` as the line to say aloud.
 
 ## Playback and Compare use the same engine
 
-`src/pagescript/run.ts` turns a parsed script into one `runSimulation` call per named algorithm. A script with `use FIFO` produces one result. A script with `compare FIFO LRU OPTIMAL` produces three results, on the same pages and the same frame count.
+`src/script/run.ts` turns a parsed script into one `runSimulation` call per named algorithm. A script with `use FIFO` produces one result. A script with `compare FIFO LRU OPTIMAL` produces three results, on the same pages and the same frame count.
 
-`src/lab/useLab.ts` keeps those results and a step index. The index starts at 0, the empty snapshot. `stepForward`, `stepBack`, and `resetCursor` only move that integer. They do not construct a new policy and they do not walk the reference string again. Play is a timer that calls `stepForward`. Reset sets the step index back to 0. The history stays.
+`src/session/useSession.ts` keeps those results and a step index. The index starts at 0, the empty snapshot. `stepForward`, `stepBack`, and `resetCursor` only move that integer. They do not construct a new policy and they do not walk the reference string again. Play is a timer that calls `stepForward`. Reset sets the step index back to 0. The history stays.
 
-Playback (`src/ui/playback/SimulatorView.tsx`) shows `activeRun`, the one algorithm selected on stage. RAM, the frame table, the reference-string filmstrip, the access log, and the "what to say" card all read `steps[cursor]`. The filmstrip and the frame table only draw requests up to that step index. They do not look ahead in the algorithm. The Belady note is a second call, `runSimulation` of the same pages with 4 frames, and only for that example. It is still the same FIFO class.
+Playback (`src/playback/SimulatorView.tsx`) shows `activeRun`, the one algorithm selected on stage. RAM, the frame table, the reference-string filmstrip, the access log, and the "what to say" card all read `steps[cursor]`. The filmstrip and the frame table only draw requests up to that step index. They do not look ahead in the algorithm. The Belady note is a second call, `runSimulation` of the same pages with 4 frames, and only for that example. It is still the same FIFO class.
 
-Compare (`src/ui/compare/ComparisonView.tsx`) shows several results at the same step index. If the script itself was a `compare`, those results are the ones `runProgram` already made. If the script was a single `use`, the Compare button calls `runSimulation` three times, once for FIFO, LRU, and Optimal, on the pages and frame count of the last successful run. Ranking uses the fault counts on those finished results. The three memories at "request 4" are `steps[4]` of each run. Same engine, same step index, different policy objects.
+Compare (`src/compare/ComparisonView.tsx`) shows several results at the same step index. If the script itself was a `compare`, those results are the ones `runProgram` already made. If the script was a single `use`, the Compare button calls `runSimulation` three times, once for FIFO, LRU, and Optimal, on the pages and frame count of the last successful run. Ranking uses the fault counts on those finished results. The three memories at "request 4" are `steps[4]` of each run. Same engine, same step index, different policy objects.
 
 ## Hits, empty faults, and replacements
 
@@ -455,10 +455,9 @@ So if the examiner asks "what did the class return?", the answer is a frame inde
 
 These pieces are real, and they are not the replacement rule:
 
-- The reference string and the frame count come from the script (`pagescript/parser.ts`) or from the example scripts. The classes never parse text.
+- The reference string and the frame count come from the script (`script/parser.ts`) or from the example scripts. The classes never parse text.
 - The frame table, the RAM drawing, the filmstrip, colors, and sound read snapshots. They do not contain a queue, a last-use array, or a future scan.
 - Hit ratio and fault ratio are counted from the stored steps in `metrics.ts`. A hit is a step whose result is `"hit"`. A fault is a step whose result is `"fault"`, including a fault that also replaced a page. The empty starting snapshot is not a request.
-- Checks live under `tests/`. The running page does not import them.
 
 ## Read this file first
 
@@ -471,6 +470,6 @@ For a viva, open the files in this order. Stop after each one and say what it is
 5. `src/engine/algorithms/optimal/optimal.ts`. Next-use distance, infinity when the page never returns, and why `upcoming` exists.
 6. `src/engine/policies.ts`. One place that says `new` for each class.
 7. `src/engine/explanations.ts`. The sentences, after the choice, not inside the choice.
-8. `src/pagescript/run.ts` and the step-index functions in `simulator.ts` (`resetCursor`, `stepForward`, `stepBack`). This is how Playback and Compare can move without running the policy again.
+8. `src/script/run.ts` and the step-index functions in `simulator.ts` (`resetCursor`, `stepForward`, `stepBack`). This is how Playback and Compare can move without running the policy again.
 
 If the examiner asks "where is the result computed?", the answer is the engine loop plus one of the three classes. If they ask "why did this page leave?", read the explanation stored on that step. The class chose the frame. The explanation file wrote the clause. The screen only displayed it.

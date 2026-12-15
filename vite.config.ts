@@ -4,7 +4,7 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 
 function offlineCache(): Plugin {
   return {
@@ -59,9 +59,5 @@ export default defineConfig({
     host: "127.0.0.1",
     port: 4177,
     strictPort: true,
-  },
-  test: {
-    environment: "node",
-    include: ["tests/**/*.test.ts"],
   },
 });

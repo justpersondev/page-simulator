@@ -1,27 +1,27 @@
 import { useMemo, useState } from "react";
-import { runSimulation } from "../../engine/simulator.ts";
-import { metricsUpTo } from "../../engine/metrics.ts";
-import { BELADY_PAGES } from "../../engine/sequences.ts";
-import { EXAMPLES } from "../../pagescript/examples.ts";
-import type { ExampleId } from "../../pagescript/examples.ts";
-import { beladySummary } from "../../lab/format.ts";
-import { primeSound } from "../../lab/sound.ts";
-import type { LabModel } from "../../lab/useLab.ts";
+import { runSimulation } from "../engine/simulator.ts";
+import { metricsUpTo } from "../engine/metrics.ts";
+import { BELADY_PAGES } from "../engine/sequences.ts";
+import { EXAMPLES } from "../script/examples.ts";
+import type { ExampleId } from "../script/examples.ts";
+import { beladySummary } from "../session/labels.ts";
+import { primeSound } from "../session/sound.ts";
+import type { Session } from "../session/useSession.ts";
+import { AccessLog } from "../access-logs/AccessLog.tsx";
+import { ArrivalBoard } from "../animation/ArrivalBoard.tsx";
 import { ScriptEditor } from "../editor/ScriptEditor.tsx";
-import { AccessLog } from "./AccessLog.tsx";
-import { ArrivalBoard } from "./ArrivalBoard.tsx";
 import { EventCard } from "./EventCard.tsx";
-import { Filmstrip } from "../shared/Filmstrip.tsx";
-import { MemoryTable } from "../shared/MemoryTable.tsx";
-import { PlaybackBar } from "../shared/PlaybackBar.tsx";
-import { SectionLabel } from "../shared/SectionLabel.tsx";
+import { PlaybackBar } from "./PlaybackBar.tsx";
 import { StatisticsBar } from "./StatisticsBar.tsx";
+import { Filmstrip } from "../screen/Filmstrip.tsx";
+import { MemoryTable } from "../screen/MemoryTable.tsx";
+import { SectionLabel } from "../screen/SectionLabel.tsx";
 
 export function SimulatorView({
   lab,
   onLoadExample,
 }: {
-  lab: LabModel;
+  lab: Session;
   onLoadExample: (id: ExampleId) => void;
 }) {
   const steps = lab.activeRun.steps;

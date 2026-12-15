@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { ComparisonView } from "./ui/compare/ComparisonView.tsx";
-import { SimulatorView } from "./ui/playback/SimulatorView.tsx";
-import type { ExampleId } from "./pagescript/examples.ts";
-import { useLab } from "./lab/useLab.ts";
+import { ComparisonView } from "./compare/ComparisonView.tsx";
+import { SimulatorView } from "./playback/SimulatorView.tsx";
+import type { ExampleId } from "./script/examples.ts";
+import { useSession } from "./session/useSession.ts";
 
 type View = "simulator" | "comparison";
 
@@ -12,7 +12,7 @@ const VIEWS: readonly { id: View; label: string }[] = [
 ];
 
 export default function App() {
-  const lab = useLab();
+  const lab = useSession();
   const [view, setView] = useState<View>("simulator");
 
   function loadExample(id: ExampleId) {

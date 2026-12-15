@@ -21,13 +21,12 @@ Open the address the terminal prints. The app starts on Playback with empty memo
 Other commands:
 
 ```bash
-npm test
 npm run trace
 npm run build
 npm run preview
 ```
 
-`npm test` checks the engine. `npm run trace` prints the textbook memory tables in the terminal. `npm run dev` is the editor while you change the code. `npm install` is the only step that needs a network.
+`npm run trace` prints the textbook memory tables in the terminal. `npm run dev` is the editor while you change the code. If port 4177 is already taken, run `npm run dev -- --port 4180`. `npm install` is the only step that needs a network.
 
 ## Guide
 
@@ -231,19 +230,19 @@ src/engine/                 1. Page replacement, with no React
   simulator.ts              request loop, snapshots, playback cursor
   metrics.ts                hit ratio and fault ratio
   sequences.ts              reference strings, without expected answers
-src/pagescript/             2. The script language
+src/script/                 2. The script language
   parser.ts                 commands, line errors
   examples.ts               FIFO, LRU, Optimal, comparison, Belady
   run.ts                    runs one parsed script
-src/lab/                    3. What the screen remembers
-  useLab.ts                 editor text, cursor, playback
-  format.ts                 sentences and colors
+src/session/                3. What the screen remembers
+  useSession.ts             editor text, runs, step index
+  labels.ts                 sentences and colors
   sound.ts                  hit, fault, and replacement tones
-src/ui/                     4. What the group points at
-  playback/                 RAM, caption, frame table, access log
-  compare/                  ranking and the three memories
-  editor/                   script editor, highlight, completion
-  shared/                   pieces used by more than one screen
+src/playback/               4. The Playback tab
+src/animation/              the page traveling into a frame
+src/access-logs/            the step-by-step log
+src/compare/                ranking and the three memories
+src/editor/                 script editor, highlight, completion
+src/screen/                 RAM rack, frame table, filmstrip
 src/App.tsx                 tabs: Playback, Compare
-tests/                      checks only. The app does not load these files.
 ```

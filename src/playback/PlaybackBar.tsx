@@ -1,8 +1,8 @@
 import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import type { LabModel } from "../../lab/useLab.ts";
-import { playOutcome, primeSound, setSoundEnabled, useSoundEnabled } from "../../lab/sound.ts";
+import type { Session } from "../session/useSession.ts";
+import { playOutcome, primeSound, setSoundEnabled, useSoundEnabled } from "../session/sound.ts";
 
-export function PlaybackBar({ lab }: { lab: LabModel }) {
+export function PlaybackBar({ lab }: { lab: Session }) {
   const length = lab.activeRun.steps.length;
   const atEnd = lab.cursor >= length - 1;
   const atStart = lab.cursor === 0;

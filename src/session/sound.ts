@@ -5,7 +5,7 @@
  */
 
 import { useSyncExternalStore } from "react";
-import type { ResultKind } from "./format.ts";
+import type { ResultKind } from "./labels.ts";
 
 const STORAGE_KEY = "pagescript-sound";
 

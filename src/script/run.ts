@@ -5,9 +5,9 @@
 
 import { runSimulation } from "../engine/simulator.ts";
 import type { SimulationResult } from "../engine/types.ts";
-import type { PageScriptProgram } from "./parser.ts";
+import type { ScriptProgram } from "./parser.ts";
 
-export function runProgram(program: PageScriptProgram): SimulationResult[] {
+export function runProgram(program: ScriptProgram): SimulationResult[] {
   return program.algorithms.map((algorithm) =>
     runSimulation(program.pages, program.frameCount, algorithm),
   );

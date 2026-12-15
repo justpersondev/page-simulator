@@ -22,13 +22,12 @@ Then open the address the terminal prints.
 Other commands:
 
 ```bash
-npm test
 npm run trace
 npm run build
 npm run preview
 ```
 
-`npm test` runs the checks under `tests/`. Those files are not loaded by the page. `npm run trace` prints a text table of a run in the terminal. `npm run build` then `npm run preview` serves the production build. After that preview has loaded once, a later reload can play with the network off, because the build writes a small cache file for the page.
+`npm run trace` prints a text table of a run in the terminal. `npm run build` then `npm run preview` serves the production build. After that preview has loaded once, a later reload can play with the network off, because the build writes a small cache file for the page.
 
 ## What you are looking at
 
@@ -55,31 +54,31 @@ src/engine/                 page replacement, no screen
   types.ts                  shared shapes, displayFrame
   validate.ts               legal frame counts and page lists
   sequences.ts              the two textbook reference strings
-src/pagescript/             the script language
+src/script/                 the script language
   parser.ts
   examples.ts
   run.ts
-src/lab/                    memory between the engine and the screen
-  useLab.ts                 editor text, runs, step index, Play
-  format.ts                 labels and the "what to say" card
+src/session/                memory between the engine and the screen
+  useSession.ts             editor text, runs, step index, Play
+  labels.ts                 labels and the "what to say" card
   sound.ts                  short tones
-src/ui/
-  playback/                 the Playback tab
-  compare/                  the Compare tab
-  editor/                   the script editor
-  shared/                   RAM rack, frame table, filmstrip, playback buttons
-tests/                      checks only
+src/playback/               the Playback tab
+src/animation/              the page traveling into a frame
+src/access-logs/            the step-by-step log
+src/compare/                the Compare tab
+src/editor/                 the script editor
+src/screen/                 RAM rack, frame table, filmstrip
 ```
 
 ## Start at the top: `src/main.tsx` and `src/App.tsx`
 
 `main.tsx` finds the root element and renders `App`. In a production build it also registers the cache file so a later visit can load offline.
 
-`App.tsx` holds which tab is open: `"simulator"` (the button says Playback) or `"comparison"` (the button says Compare). It creates one lab with `useLab()` and passes that same object to both tabs, so the script and the step index are shared. Choosing the example "Algorithm Comparison" switches to Compare. Any other example stays on Playback.
+`App.tsx` holds which tab is open: `"simulator"` (the button says Playback) or `"comparison"` (the button says Compare). It creates one session with `useSession()` and passes that same object to both tabs, so the script and the step index are shared. Choosing the example "Algorithm Comparison" switches to Compare. Any other example stays on Playback.
 
 The header is only the title "Page replacement simulator" and those two buttons.
 
-## The script language: `src/pagescript/parser.ts`
+## The script language: `src/script/parser.ts`
 
 A script is configuration, not a program. One command per line. `#` starts a comment, even after a command. Blank lines are skipped. The parser does not fix a bad line.
 
@@ -92,7 +91,7 @@ use <FIFO|LRU|OPTIMAL>
 compare <two or more of FIFO LRU OPTIMAL>
 ```
 
-`parsePageScript` splits the text into lines and walks them.
+`parseScript` splits the text into lines and walks them.
 
 - `stripComment` cuts the line at the first `#`.
 - `readFrames` accepts one integer from 1 to 10. A second `frames` line is an error.
@@ -102,9 +101,9 @@ compare <two or more of FIFO LRU OPTIMAL>
 
 A script must have exactly one `frames`, exactly one `pages`, and either `use` or `compare`, not both. If something required is missing, the error is reported on the last non-empty line, with the prefix `Line N:`.
 
-A successful parse is a `PageScriptProgram`: `frameCount`, `pages`, `mode` (`"use"` or `"compare"`), and `algorithms`.
+A successful parse is a `ScriptProgram`: `frameCount`, `pages`, `mode` (`"use"` or `"compare"`), and `algorithms`.
 
-## The built-in examples: `src/pagescript/examples.ts`
+## The built-in examples: `src/script/examples.ts`
 
 The page lists come from `src/engine/sequences.ts`, so the editor and the engine cannot drift.
 
@@ -113,11 +112,11 @@ The page lists come from `src/engine/sequences.ts`, so the editor and the engine
 
 `exampleById` looks up one of those five scripts.
 
-## From a program to results: `src/pagescript/run.ts`
+## From a program to results: `src/script/run.ts`
 
 `runProgram` maps over `program.algorithms` and calls `runSimulation(pages, frameCount, algorithm)` once each. A `use` script returns one result. A `compare` script returns one result per name, on the same pages and the same frame count.
 
-## The lab state: `src/lab/useLab.ts`
+## The session: `src/session/useSession.ts`
 
 This is the memory the screen reads. It does not implement FIFO, LRU, or Optimal.
 
@@ -128,7 +127,7 @@ It keeps:
 - the step index, starting at 0 (empty memory)
 - `active`, which algorithm Playback is showing when a compare script produced several runs
 - `playing` and `speedMs` (Slow 1200, Normal 700, Fast 350)
-- `studio`, an optional extra trio of runs created by the Compare button
+- `comparisonRuns`, an optional extra trio of runs created by the Compare button
 - `exampleId`, which example menu item is selected
 
 `applySource` parses, then calls `runProgram`. If the default Basic FIFO script ever failed to parse, startup would throw. It does not fail.
@@ -143,7 +142,7 @@ What the buttons do:
 - **Play** starts or stops the timer. At the last step, Play returns to the start and plays again. If the text changed, it runs, returns to the start, then plays.
 - **Reset** stops and returns to step 0. It does not recompute.
 - **Load example** replaces the editor text, runs that script, and returns to step 0.
-- **Compare FIFO, LRU, and Optimal** (only when the current script is a single `use` and the editor is not dirty) calls `runSimulation` three times and stores those runs in `studio`.
+- **Compare FIFO, LRU, and Optimal** (only when the current script is a single `use` and the editor is not dirty) calls `runSimulation` three times and stores those runs in `comparisonRuns`.
 
 `dirty` means the editor text is not the text that was last run. A bad script sets `error` and blocks Run, Step, Back, and Play. The editor is not rewritten.
 
@@ -201,7 +200,7 @@ Both are 0 when there are no requests, so the screen never shows a divide-by-zer
 
 ## Playback, file by file
 
-`src/ui/playback/SimulatorView.tsx` is the Playback tab. It reads `lab.activeRun.steps[lab.cursor]`.
+`src/playback/SimulatorView.tsx` is the Playback tab. It reads `lab.activeRun.steps[lab.cursor]`. The flying page is `src/animation/ArrivalBoard.tsx`.
 
 - The example menu calls `loadExample`.
 - If the script named several algorithms, a small button row sets `active`.
@@ -214,23 +213,23 @@ Both are 0 when there are no requests, so the screen never shows a divide-by-zer
 - `StatisticsBar` shows hits, faults, and ratios through the current step.
 - If `showBelady` is true, a second `runSimulation` of the same pages with 4 FIFO frames is described under the statistics. That call uses the same FIFO class.
 
-`src/ui/playback/AccessLog.tsx` lists steps `1` through the current index and prints each `explanation`. It does not list future requests.
+`src/access-logs/AccessLog.tsx` lists steps `1` through the current index and prints each `explanation`. It does not list future requests.
 
-`src/ui/editor/ScriptEditor.tsx` is a code editor. It does not parse. The parser's error line is painted on the matching line. `pageToken.ts` finds the Nth number after `pages`, ignoring numbers in a comment, so the yellow mark is this request, not every copy of that page. `complete.ts` offers `frames`, `pages`, `use`, `compare`, and the three algorithm names. Ctrl+Enter or Cmd+Enter calls Run.
+`src/editor/ScriptEditor.tsx` is a code editor. It does not parse. The parser's error line is painted on the matching line. `pageToken.ts` finds the Nth number after `pages`, ignoring numbers in a comment, so the yellow mark is this request, not every copy of that page. `complete.ts` offers `frames`, `pages`, `use`, `compare`, and the three algorithm names. Ctrl+Enter or Cmd+Enter calls Run.
 
 ## Compare, file by file
 
-`src/ui/compare/ComparisonView.tsx` chooses which runs to show.
+`src/compare/ComparisonView.tsx` chooses which runs to show.
 
 - If the applied script was `compare`, it shows `applied.runs`.
-- If the script was `use` and you have pressed the compare button, it shows `studio`.
+- If the script was `use` and you have pressed the compare button, it shows `comparisonRuns`.
 - Otherwise it shows the button "Compare FIFO, LRU, and Optimal." The button is disabled while the editor is dirty.
 
 `rankByFaults` sorts by fault count. The fewest faults are rank 1. A tie shares that rank and is marked Best. Optimal is also labeled "Theoretical benchmark" because it needed the future string.
 
 Each card shows that algorithm's RAM and `explanation` at the same step index as Playback. The frame table receives all the runs, so FIFO, LRU, and Optimal gain a column together.
 
-## Shared drawing: `src/ui/shared`
+## Shared drawing: `src/screen`
 
 - `RamRack.tsx` draws one slot per frame: the frame number, the page or a dash, and a tag (Empty, Resident, Hit, Loaded, Replaced).
 - `MemoryTable.tsx` is the grid under the caption. It does not recompute victims.
@@ -240,9 +239,9 @@ Each card shows that algorithm's RAM and `explanation` at the same step index as
 
 ## Labels and sound
 
-`src/lab/format.ts` turns a step into a tag. A hit is green. A fault into an empty frame is amber. A replacement is red. Empty is grey. The color is not the only signal. The tag text is there too.
+`src/session/labels.ts` turns a step into a tag. A hit is green. A fault into an empty frame is amber. A replacement is red. Empty is grey. The color is not the only signal. The tag text is there too.
 
-`src/lab/sound.ts` plays a short tone: a hit rises, an empty-frame fault is one soft tone, a replacement falls and settles. Sound is on until you turn it off. The words on screen still state the result if the sound is off. The classes do not know about sound.
+`src/session/sound.ts` plays a short tone: a hit rises, an empty-frame fault is one soft tone, a replacement falls and settles. Sound is on until you turn it off. The words on screen still state the result if the sound is off. The classes do not know about sound.
 
 ## A path you can memorize
 
@@ -252,7 +251,7 @@ Each card shows that algorithm's RAM and `explanation` at the same step index as
 4. `simulator.ts` walks the pages and calls one class through `policies.ts`.
 5. The class returns a frame index only when memory is full and the page is missing.
 6. `explanations.ts` writes the victim clause. The simulator stores the whole step.
-7. `useLab.ts` keeps the steps and the step index.
+7. `useSession.ts` keeps the steps and the step index.
 8. Playback or Compare renders `steps[index]`.
 
 If you can point at those eight stages, you can answer "where is this computed?" without opening the drawing code.

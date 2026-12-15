@@ -1,8 +1,8 @@
 import type { RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import type { SimulationStep } from "../../engine/types.ts";
-import { displayFrame } from "../../engine/types.ts";
-import { framePresentation } from "../../lab/format.ts";
+import type { SimulationStep } from "../engine/types.ts";
+import { displayFrame } from "../engine/types.ts";
+import { framePresentation } from "../session/labels.ts";
 
 export function RamRack({
   step,

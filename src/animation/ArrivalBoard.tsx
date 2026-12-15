@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import type { AlgorithmName, SimulationStep } from "../../engine/types.ts";
-import { resultKind } from "../../lab/format.ts";
-import { playOutcome, playTravel } from "../../lab/sound.ts";
-import { RamRack } from "../shared/RamRack.tsx";
+import type { AlgorithmName, SimulationStep } from "../engine/types.ts";
+import { resultKind } from "../session/labels.ts";
+import { playOutcome, playTravel } from "../session/sound.ts";
+import { RamRack } from "../screen/RamRack.tsx";
 
 function clamp01(value: number): number {
   return Math.min(1, Math.max(0, value));
