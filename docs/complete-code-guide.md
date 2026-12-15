@@ -200,17 +200,17 @@ Both are 0 when there are no requests, so the screen never shows a divide-by-zer
 
 ## Playback, file by file
 
-`src/playback/SimulatorView.tsx` is the Playback tab. It reads `lab.activeRun.steps[lab.cursor]`. The flying page is `src/animation/ArrivalBoard.tsx`.
+`src/playback/SimulatorView.tsx` is the Playback tab. It reads `lab.activeRun.steps[lab.cursor]`. The flying page is `src/animation/ArrivalBoard.tsx`. The log is `src/access-logs/AccessLog.tsx`.
 
 - The example menu calls `loadExample`.
 - If the script named several algorithms, a small button row sets `active`.
-- `PlaybackBar` is Play, Step, Back, Reset, Run, Speed, and Sound.
-- The script editor gets the current text, the error line, and the index of the page token to highlight. The highlight is off at step 0 and while the editor is dirty.
+- `src/playback/PlaybackBar.tsx` is Play, Step, Back, Reset, Run, Speed, and Sound. Compare uses the same bar.
+- The script editor, `src/editor/ScriptEditor.tsx`, gets the current text, the error line, and the index of the page token to highlight. The highlight is off at step 0 and while the editor is dirty.
 - `ArrivalBoard` draws the process, the flight of the page into a frame, and the RAM rack. It animates only when the step index moves forward by one.
-- The frame table is `MemoryTable` with just the active run. Columns exist only for steps `1` through the current index. Inside a new column the frames fill from frame 1 downward.
-- `Filmstrip` is the reference string. The current chip is marked. Future chips are still listed, but they are not filled into the frame table yet. Clicking a chip sets the step index.
-- `EventCard` is the "what to say" card. `narration` in `format.ts` writes the hit and empty-fault lines. For a replacement it shows `step.explanation`.
-- `StatisticsBar` shows hits, faults, and ratios through the current step.
+- The frame table is `src/screen/MemoryTable.tsx` with just the active run. Columns exist only for steps `1` through the current index. Inside a new column the frames fill from frame 1 downward.
+- `src/screen/Filmstrip.tsx` is the reference string. The current chip is marked. Future chips are still listed, but they are not filled into the frame table yet. Clicking a chip sets the step index.
+- `src/playback/EventCard.tsx` is the "what to say" card. `narration` in `src/session/labels.ts` writes the hit and empty-fault lines. For a replacement it shows `step.explanation`.
+- `src/playback/StatisticsBar.tsx` shows hits, faults, and ratios through the current step.
 - If `showBelady` is true, a second `runSimulation` of the same pages with 4 FIFO frames is described under the statistics. That call uses the same FIFO class.
 
 `src/access-logs/AccessLog.tsx` lists steps `1` through the current index and prints each `explanation`. It does not list future requests.
@@ -229,13 +229,22 @@ Both are 0 when there are no requests, so the screen never shows a divide-by-zer
 
 Each card shows that algorithm's RAM and `explanation` at the same step index as Playback. The frame table receives all the runs, so FIFO, LRU, and Optimal gain a column together.
 
+## How the loop calls onHit, onLoad, and selectVictim
+
+The full walk, with the class source, is in `docs/algorithm-line-by-line.md`. The call sites are only in `src/engine/simulator.ts`.
+
+- Hit: `policy.onHit(resident, stepNumber)`. FIFO and Optimal ignore it. LRU writes `last[index] = step`.
+- Empty fault: the loop writes the page, then `policy.onLoad(empty, stepNumber)`. FIFO pushes that frame index. LRU and Optimal record the step.
+- Replacement: `policy.selectVictim(frames, upcoming)` returns a frame index. FIFO returns `queue[0]`. LRU returns the least recently used frame. Optimal returns the frame used farthest ahead. The loop then writes the new page and calls `onLoad` on that same index.
+
+`src/engine/policies.ts` constructs the object before the loop. Playback, animation, the access log, Compare, and the screen never call these three methods.
+
 ## Shared drawing: `src/screen`
 
 - `RamRack.tsx` draws one slot per frame: the frame number, the page or a dash, and a tag (Empty, Resident, Hit, Loaded, Replaced).
 - `MemoryTable.tsx` is the grid under the caption. It does not recompute victims.
 - `Filmstrip.tsx` is the row of request chips.
-- `PlaybackBar.tsx` is the buttons. It calls the functions on the lab object.
-- `SectionLabel.tsx` is a small heading.
+- `SectionLabel.tsx` is a small heading. The Play buttons live in `src/playback/PlaybackBar.tsx`, not in this folder.
 
 ## Labels and sound
 
